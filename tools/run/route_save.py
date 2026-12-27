@@ -48,13 +48,26 @@ frames(400)
 at('after-the-chase', lambda x, z: -60 < x < 40)
 for point in ((-30, 131), (-56, 130), (-57, 118), (-57, 108), (-58, 81), (-59, 66), (-59, 55), (-58, 48)):
     goto(*point)
-if not door(-57, 47, 1024):                            # the gate of the alley
+
+
+def pass_door(x, z, angle, back, there):
+    """A door does not always take the first press (the walk differs a little from one run to the next): stand before it and press, then lean on
+    it from several points, three times over."""
+    a = angle * math.pi / 2048
+    side = (math.cos(a), -math.sin(a))                 # along the door
+    into = [(x + math.sin(a) * d + side[0] * s, z + math.cos(a) * d + side[1] * s) for d, s in ((0.6, 0), (0.6, 0.6), (0.6, -0.6), (1.0, 0), (0.3, 0))]
+    for _ in range(3):
+        if there(*place()[:2]) or door(x, z, angle) or walk_into(into, back, there, angle):
+            return True
+    return False
+
+
+if not pass_door(-57, 47, 1024, (-58.5, 47), lambda x, z: x < -80):        # the gate of the alley
     fail('the gate of the alley did not open')
 at('alley', lambda x, z: x < -80)
 for point in ((-93, 232), (-100, 224), (-110, 224)):
     goto(*point)
-if not walk_into(((-110, 223.8), (-110.5, 224), (-109.6, 224), (-111, 224.4), (-110, 223.4)), (-110, 226.5),
-                 lambda x, z: x < -200, 2048):
+if not pass_door(-110, 224, 2048, (-110, 226.5), lambda x, z: x < -200):
     fail('the door at the end of the alley did not open')
 at('dark-alley', lambda x, z: x < -200)
 goto(-252, 222)
