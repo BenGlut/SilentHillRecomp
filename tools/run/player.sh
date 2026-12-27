@@ -7,13 +7,16 @@
 #          (soak.py); quit; start again, press PLAY, "Continue" (route_load.py).
 #  steps   open the built program, press PLAY and run seg.py's steps: player.sh <kit> <folder> steps menu shot:a ... (the folder keeps its cards)
 source "$(dirname "$0")/env.sh"; Z="$1"; K="$2"; L="$W/logs/player"; mkdir -p "$L"; CUE="$W/$(ls ISO/*.cue | head -1)"; : "${SETUP_CLICK:=374,783}"
-export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy PSX_VSYNC=0
+# GAME_AUDIO=coreaudio SOUND_MUTED=1: the real sound device, the game's volume set to 0 in the kit's settings.toml (the run stays silent).
+export SDL_AUDIO_DRIVER="${GAME_AUDIO:-dummy}" SDL_AUDIODRIVER="${GAME_AUDIO:-dummy}" PSX_VSYNC=0
+[ "${GAME_AUDIO:-dummy}" = dummy ] || [ "$SOUND_MUTED" = 1 ] || { echo "a real sound device needs SOUND_MUTED=1"; exit 2; }
 # A sleeping screen leaves the launcher undrawn and no click arrives, in silence: wake it and keep it awake while this script runs.
 caffeinate -u -t 5; caffeinate -d -i -w $$ &
 R=""; M=""; trap '[ -n "$M" ] && kill $M 2>/dev/null; [ -n "$R" ] && kill $R 2>/dev/null' EXIT
 port() { lsof -nP -iTCP:4383 -sTCP:LISTEN >/dev/null 2>&1; }
 game() { # <name> <script> [arguments]: PLAY in the window, the script, then stop the game
   local n="$1"; shift; port && { echo "port 4383 is in use"; exit 1; }
+  [ "$SOUND_MUTED" = 1 ] && "$PY" tools/run/mute.py "$K/build-release/settings.toml"
   ( cd "$K/build-release" && PSX_DEBUG_SERVER=1 PSX_X_INPUT_INJECT_FULL=1 PSX_INTERNAL_RESOLUTION=4x PSX_AA_MODE=off LNG_FORCE_USABLE_BOUNDS=1920x1080 LNG_TEST_HIDDEN=1 PSX_HIDDEN_WINDOW=1 \
       LNG_SCRIPT="wait:60;shot:$L/$n-launcher.png;play" exec ./Silent_Hill --debug-port 4383 --disc "$CUE" ) > "$L/$n-game.log" 2>&1 & R=$!
   for _ in $(seq 240); do port && break; kill -0 $R 2>/dev/null || break; sleep 0.5; done

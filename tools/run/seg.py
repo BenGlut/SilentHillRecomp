@@ -10,6 +10,7 @@ Steps, in order:
   tap:CROSS          press once; tap:CROSS*5 presses five times, 30 frames apart
   shot:name          a picture in logs/shots
   peek:ADDR:N        print N words from ADDR
+  muted              check that the game made sound and that none of it reaches the device (volume 0)
   locate             check the player's record by turning and walking once (needs control of Harry and free ground)
   face:A             turn on the spot to look along A
   goto:X,Z[,NEAR]    walk there (metres of the map, as the map program writes them); turns, runs, taps through texts
@@ -49,6 +50,11 @@ for step in sys.argv[1:]:
             press(key, after=24)
     elif what == 'shot':
         shot(arg)
+    elif what == 'muted':
+        taps = {t['name']: t['audible'] for t in call('audio_stats')['taps']}
+        say('audible frames:', taps)
+        if not max(taps['spu_out'], taps['cd_in']) or taps['host']:
+            fail('the volume is not 0, or the game has made no sound yet')
     elif what == 'locate':
         locate()
     elif what == 'door':
