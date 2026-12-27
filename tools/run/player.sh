@@ -33,6 +33,9 @@ setup)
   [ -e "$K" ] && { echo "$K exists"; exit 2; }
   Z="$(cd "$(dirname "$Z")" && pwd)/$(basename "$Z")"; mkdir -p "$K" && unzip -q "$Z" -d "$K" || exit 1; K="$(cd "$K" && pwd)"
   echo "zip $(shasum -a 256 "$Z" | cut -c1-16)"; KP="$PATH"; cd "$K" || exit 1; echo "VERSION $(cat VERSION)"; T=$(date +%s)
+  # SEED_CACHE=1: a test machine that cannot download (no certificates in its Python) gets the build's one download placed beforehand, from
+  # .cache/ of the project; the build checks its SHA-256 before use. A player's own setup downloads it.
+  [ "$SEED_CACHE" = 1 ] && { mkdir -p .cache && cp -R "$W/.cache/overlay-toolchain" .cache/ || exit 1; echo "overlay toolchain archive placed beforehand"; }
   S="wait:120;shot:$L/setup1.png"; [ "$SETUP_CLICK" != none ] && S="$S;click:$SETUP_CLICK;wait:600;shot:$L/setup2.png;wait:54000" || S="$S;quit"
   env -i KIT_PATH="$KP" PSX_VSYNC=0 SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy HOME="$HOME" USER="$USER" TERM=xterm TMPDIR="$TMPDIR" LNG_FORCE_USABLE_BOUNDS=1920x1080 LNG_TEST_HIDDEN=1 LNG_SCRIPT="$S" CUE="$CUE" \
     zsh -lc 'export PATH="$KIT_PATH"; echo "python3: $(python3 --version)"; exec ./Silent_Hill --disc "$CUE"' > "$L/setup.log" 2>&1 & R=$!
@@ -42,7 +45,8 @@ setup)
     [ "$i" = 36 ] && [ ! -d build-release ] && { echo "nothing is being built after 3 minutes: see setup2.png"; break; }; done; sleep 10
   grep -q "game config .*build-release" "$L/setup.log" || { echo "FAILED: the game's window did not open"; tail -8 "$L/setup.log" | cut -c1-300; exit 1; }
   echo "built, and the game's window opened by itself: $(( $(date +%s) - T )) s"; head -1 "$L/setup.log"
-  echo "program: $(grep PSX_DIAGNOSTIC_RINGS build-release/CMakeCache.txt)"; du -sh .
+  [ -d build-release/overlay_toolchain/python ] || { echo "FAILED: the built game has no overlay toolchain: overlays would run interpreted"; exit 1; }
+  grep "overlay toolchain" "$L/setup.log" | tail -1 | cut -c1-200; du -sh .
   kill $R; wait $R 2>/dev/null; R=""; pkill -f "$K/build-release/Silent_Hill"; true ;;
 gate)
   K="$(cd "$K" && pwd)"; cd "$W" || exit 1; rm -rf logs/shots; mkdir -p logs/shots
