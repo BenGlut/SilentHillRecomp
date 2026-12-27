@@ -32,13 +32,13 @@ memory = ""
 measured_on = ""
 
 [systems]
-macos = "not tested"
+macos = "built and started by a script (Apple M4): title, new game, first steps; not played by a person"
 windows = "not tested"
 linux = "not tested"
 
 [[status]]
 area = "The whole game"
-state = "Not tested yet"
+state = "A script reaches the title and the first steps in the fog on macOS; nothing more is tested"
 
 [[known_issues]]
-text = "Not built or played yet."
+text = "Not played by a person yet; Windows and Linux are not built."
