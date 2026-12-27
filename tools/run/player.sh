@@ -13,10 +13,11 @@ R=""; M=""; trap '[ -n "$M" ] && kill $M 2>/dev/null; [ -n "$R" ] && kill $R 2>/
 port() { lsof -nP -iTCP:4383 -sTCP:LISTEN >/dev/null 2>&1; }
 game() { # <name> <script> [arguments]: PLAY in the window, the script, then stop the game
   local n="$1"; shift; port && { echo "port 4383 is in use"; exit 1; }
-  ( cd "$K/build-release" && PSX_DEBUG_SERVER=1 PSX_X_INPUT_INJECT_FULL=1 PSX_INTERNAL_RESOLUTION=4x PSX_AA_MODE=off LNG_FORCE_USABLE_BOUNDS=1920x1080 LNG_TEST_HIDDEN=1 \
-      LNG_SCRIPT="wait:60;shot:$L/$n-launcher.png;play" exec ./Silent_Hill --hidden-window --debug-port 4383 --disc "$CUE" ) > "$L/$n-game.log" 2>&1 & R=$!
+  ( cd "$K/build-release" && PSX_DEBUG_SERVER=1 PSX_X_INPUT_INJECT_FULL=1 PSX_INTERNAL_RESOLUTION=4x PSX_AA_MODE=off LNG_FORCE_USABLE_BOUNDS=1920x1080 LNG_TEST_HIDDEN=1 PSX_HIDDEN_WINDOW=1 \
+      LNG_SCRIPT="wait:60;shot:$L/$n-launcher.png;play" exec ./Silent_Hill --debug-port 4383 --disc "$CUE" ) > "$L/$n-game.log" 2>&1 & R=$!
   for _ in $(seq 240); do port && break; kill -0 $R 2>/dev/null || break; sleep 0.5; done
   port || { echo "FAILED: the game did not open"; tail -8 "$L/$n-game.log" | cut -c1-300; exit 1; }
+  grep -q '\[dbg\] script' "$L/$n-game.log" || { echo "FAILED: the launcher took no script, PLAY was never pressed"; exit 1; }
   : > "$L/$n-rss.txt"; ( while kill -0 $R 2>/dev/null; do ps -o rss= -p $R >> "$L/$n-rss.txt"; sleep 10; done ) & M=$!
   uptime; CARD_ROOT="$K" "$PY" "$@"; local c=$?; uptime
   kill $M 2>/dev/null; wait $M 2>/dev/null; M=""; kill $R 2>/dev/null; wait $R 2>/dev/null; R=""
@@ -32,6 +33,7 @@ setup)
   env -i KIT_PATH="$KP" PSX_VSYNC=0 SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy HOME="$HOME" USER="$USER" TERM=xterm TMPDIR="$TMPDIR" LNG_FORCE_USABLE_BOUNDS=1920x1080 LNG_TEST_HIDDEN=1 LNG_SCRIPT="$S" CUE="$CUE" \
     zsh -lc 'export PATH="$KIT_PATH"; echo "python3: $(python3 --version)"; exec ./Silent_Hill --disc "$CUE"' > "$L/setup.log" 2>&1 & R=$!
   [ "$SETUP_CLICK" = none ] && { wait $R; R=""; tail -3 "$L/setup.log" | cut -c1-200; exit 0; }
+  sleep 20; grep -q '\[dbg\] script' "$L/setup.log" || { echo "FAILED: the setup window took no script, nothing was clicked"; exit 1; }
   for i in $(seq 300); do sleep 5; grep -q "game config .*build-release" "$L/setup.log" && break; kill -0 $R 2>/dev/null || break
     [ "$i" = 36 ] && [ ! -d build-release ] && { echo "nothing is being built after 3 minutes: see setup2.png"; break; }; done; sleep 10
   grep -q "game config .*build-release" "$L/setup.log" || { echo "FAILED: the game's window did not open"; tail -8 "$L/setup.log" | cut -c1-300; exit 1; }
