@@ -11,7 +11,7 @@
  },
  "cross_image_call_roots": true,
  "static_output": "generated/overlays_static.c",
- "expected_records": 7,
+ "expected_records": 6,
  "checks": [
   {
    "method": "words",
@@ -117,15 +117,6 @@
      "size": "0x12b00",
      "sha256": "1230762ee4fffa9fc4a9b891e5f9cf315f5f0f6fc6210eb71a345916de95c8fd",
      "load_addr": "0x801e2600"
-    },
-    {
-     "file": "SILENT.",
-     "file_offset": "0x4ad3800",
-     "base": "0x0",
-     "address": "0x0",
-     "size": "0x1c00",
-     "sha256": "6558626032b1df7e11256abc7e55146a3cc9d5eb8e2be7b524dfc5c51f241ce8",
-     "load_addr": "0x800c8b68"
     }
    ]
   }
