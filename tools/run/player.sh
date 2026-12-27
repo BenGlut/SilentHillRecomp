@@ -1,10 +1,11 @@
 #!/bin/bash
-# player.sh <kit.zip> <new folder> <setup|gate>: what a new player does with the kit, in a hidden window and silent (after Crash Bash's).
+# player.sh <kit.zip> <new folder> <setup|gate|steps>: what a new player does with the kit, in a hidden window and silent (after Crash Bash's).
 # Heavy: tools/heavy_lock.sh silenthill-kit-setup ... setup; tools/heavy_lock.sh silenthill-gate ... gate. The folder goes under work/.
 #  setup   unzip, open the program, click Generate & rebuild (SETUP_CLICK="x,y"; "none" = only a picture of the window), wait until the built
 #          game opens by itself. The disc is given on the command line: a script cannot drive the "Browse Disc" file window.
 #  gate    open the built program, press PLAY, walk from power-on to the save at the cafe and stay until 30 minutes are done at 4x
 #          (soak.py); quit; start again, press PLAY, "Continue" (route_load.py).
+#  steps   open the built program, press PLAY and run seg.py's steps: player.sh <kit> <folder> steps menu shot:a ... (the folder keeps its cards)
 source "$(dirname "$0")/env.sh"; Z="$1"; K="$2"; L="$W/logs/player"; mkdir -p "$L"; CUE="$W/$(ls ISO/*.cue | head -1)"; : "${SETUP_CLICK:=374,783}"
 export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy PSX_VSYNC=0
 # A sleeping screen leaves the launcher undrawn and no click arrives, in silence: wake it and keep it awake while this script runs.
@@ -47,5 +48,9 @@ gate)
   mv logs/shots "$L/shots-play"; mkdir -p logs/shots
   game load tools/run/route_load.py
   mv logs/shots "$L/shots-load"; mkdir -p logs/shots; find "$K/saves" "$K/build-release/saves" -name 'card1.mcd' -exec ls -l {} \; 2>/dev/null ;;
-*) sed -n 2,7p "$0"; exit 2 ;;
+steps)
+  K="$(cd "$K" && pwd)"; cd "$W" || exit 1; shift 3; rm -rf logs/shots; mkdir -p logs/shots
+  game steps tools/run/seg.py "$@"
+  rm -rf "$L/shots-steps"; mv logs/shots "$L/shots-steps"; mkdir -p logs/shots ;;
+*) sed -n 2,8p "$0"; exit 2 ;;
 esac
