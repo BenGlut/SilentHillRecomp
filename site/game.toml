@@ -32,13 +32,17 @@ memory = ""
 measured_on = ""
 
 [systems]
-macos = "built and started by a script (Apple M4): title, new game, opening movie, first steps; not played by a person"
+macos = "played by a script (Apple M4), from power-on to the first save and back after a restart; not played by a person"
 windows = "not tested"
 linux = "not tested"
 
 [[status]]
-area = "The whole game"
-state = "A script reaches the title, sees the opening movie and takes the first steps in the fog on macOS; nothing more is tested"
+area = "Opening, street, alley and cafe"
+state = "A script walks them on macOS and saves at the cafe; the save loads after a restart"
+
+[[status]]
+area = "The rest of the game"
+state = "Not tested"
 
 [[known_issues]]
-text = "Not played by a person yet; Windows and Linux are not built."
+text = "Not played by a person yet; Windows and Linux are built but not played."

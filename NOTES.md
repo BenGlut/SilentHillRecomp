@@ -81,3 +81,21 @@ tools/heavy_lock.sh silenthill-first tools/run/run.sh build-release tools/run/fi
 tools/heavy_lock.sh silenthill-measure tools/run/measure.sh build-release build-measure   # speed and memory
 tools/heavy_lock.sh silenthill-route-seg tools/run/run.sh build-release tools/run/seg.py boot save:1   # one stretch of a route
 ```
+
+## The route and its points
+
+`tools/run/walk.py` reads the player's record (0x800B9614: x, height, z in 1/4096 m, then the angles; 4096 is a full turn, 0 looks
+toward +z, 1024 toward +x) and walks to points given as the map programs write them. The record's layout and the points of the maps
+were read in silent-hill-decomp; the address was found on this disc.
+
+| Step of the route | Where (x, z) | What happens |
+|---|---|---|
+| Alley gate | -57, 47, facing +x | Cross opens it: the alley, at -96, 247 |
+| Dark alley | -270, 255 | "It's getting darker": Cross goes on |
+| End of the alley | -252, 216 to 222 | The scene there ends in the cafe |
+| Red notepad | 4.2, 266, facing +x | The save screen (state word 16) |
+
+`tools/run/seg.py` plays one stretch from a save state with pictures; `route_save.py` then `route_load.py` are the proof of the
+memory card from power-on.
+
+On the software side, a script's walk is not a player's: it bumps into walls and presses Cross when Harry does not move.
