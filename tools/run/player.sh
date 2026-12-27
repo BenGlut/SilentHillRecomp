@@ -32,6 +32,13 @@ game() { # <name> <script> [arguments]: PLAY in the window, the script, then sto
   echo "$n: exit $c, memory at most $(sort -n "$L/$n-rss.txt" | tail -1 | awk '{printf "%d", $1/1024}') MB"
   [ $c = 0 ] || { grep -v 'overflow dropped' "$L/$n-game.log" | tail -5 | cut -c1-300; BAD=1; return 1; }
 }
+# The Mac indexes a freshly installed folder for a while: a start measured then measures the indexing. Wait for it, 3 minutes at most.
+indexing() { ps -Ao %cpu=,comm= | awk '/\/mds|mdworker/ { s += $1 } END { printf "%d", s }'; }
+calm() {
+  local t=$(date +%s) c
+  while c=$(indexing); [ "$c" -ge 10 ] && [ $(( $(date +%s) - t )) -lt 180 ]; do sleep 5; done
+  echo "indexing (mds, mdworker) at $c % of a core after $(( $(date +%s) - t )) s of waiting"
+}
 case "$3" in
 setup)
   [ -e "$K" ] && { echo "$K exists"; exit 2; }
@@ -62,6 +69,9 @@ gate)
   exit $BAD ;;
 start)   # <label>: a new game for two minutes, the clock time of each sound gap, and what was compiled then
   K="$(cd "$K" && pwd)"; cd "$W" || exit 1; rm -rf "$SHOTS"; mkdir -p "$SHOTS"; n="start-${4:-run}"; mark="$(mktemp)"
+  # A label that begins with "cold" or "noauto": a new player's first start, with nothing compiled yet.
+  case "$4" in cold*|noauto*) rm -rf "$K/build-release/cache" "$K/build-release/overlay_captures.json" "$K/build-release/overlay_captures.json.d" ;; esac
+  calm
   echo "compiled before the run: $(find "$K/build-release/cache" -type f 2>/dev/null | wc -l | tr -d ' ') files"
   BAD=0; game "$n" tools/run/start.py 120
   echo "compiled during the run (time, files):"; find "$K/build-release/cache" -type f -newer "$mark" -exec stat -f '%Sm' -t '%H:%M:%S' {} + 2>/dev/null | sort | uniq -c | awk '{print "  " $2 " " $1}'
