@@ -9,6 +9,7 @@ Steps, in order:
   wait:100           no button for 100 frames
   tap:CROSS          press once; tap:CROSS*5 presses five times, 30 frames apart
   shot:name          a picture in logs/shots
+  still:name         a picture at the internal resolution (IR=4x) in logs/shots, for the public pages
   peek:ADDR:N        print N words from ADDR
   muted              check that the game made sound and that none of it reaches the device (volume 0)
   locate             check the player's record by turning and walking once (needs control of Harry and free ground)
@@ -21,7 +22,7 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from steps import call, fail, frames, press, put, ram, report, say, shot, u32  # noqa: E402
+from steps import OUT, call, fail, frames, press, put, ram, report, say, shot, u32  # noqa: E402
 from walk import STATE, boot, door, face, goto, locate, menu, place  # noqa: E402
 
 
@@ -50,6 +51,10 @@ for step in sys.argv[1:]:
             press(key, after=24)
     elif what == 'shot':
         shot(arg)
+    elif what == 'still':
+        r = call('screenshot_hires', path=os.path.abspath(f'{OUT}/{arg}.png'))
+        if not r.get('ok'):
+            fail(f'no picture {arg}: {r}')
     elif what == 'muted':
         taps = {t['name']: t['audible'] for t in call('audio_stats')['taps']}
         say('audible frames:', taps)
