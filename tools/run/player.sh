@@ -58,7 +58,7 @@ gate)
   exit $BAD ;;
 steps)
   K="$(cd "$K" && pwd)"; cd "$W" || exit 1; shift 3; rm -rf logs/shots; mkdir -p logs/shots
-  game steps tools/run/seg.py "$@"
-  rm -rf "$L/shots-steps"; mv logs/shots "$L/shots-steps"; mkdir -p logs/shots ;;
+  BAD=0; game steps tools/run/seg.py "$@"
+  rm -rf "$L/shots-steps"; mv logs/shots "$L/shots-steps"; mkdir -p logs/shots; exit $BAD ;;
 *) sed -n 2,8p "$0"; exit 2 ;;
 esac
