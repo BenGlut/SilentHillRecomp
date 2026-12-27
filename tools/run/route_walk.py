@@ -6,6 +6,7 @@ the programs' unknown calls, what was interpreted and the sound."""
 import collections
 import os
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from steps import call, frame, frames, pixels, put, press, reach, report, same, say, shot, u32  # noqa: E402
@@ -13,6 +14,7 @@ from steps import call, frame, frames, pixels, put, press, reach, report, same, 
 STATE = 0x800BC2AC                                     # g_GameWork.gameState, see NOTES.md
 MENU, INGAME = 7, 11
 commands = {}
+STARTED = time.monotonic()
 
 
 def disc_commands():
@@ -55,6 +57,12 @@ counts = collections.Counter(commands.values())
 print('disc commands:', dict(sorted(counts.items())), 'seen', len(commands), 'of', max(commands) + 1 if commands else 0)
 print('GetlocP (0x11) sent:', counts.get('0x11', 0))
 report()
+# A gap count of 0 means something only when the sound device really took the sound.
+host = next(t for t in call('audio_stats')['taps'] if t['name'] == 'host')
+heard = host['frames'] / host['rate']
+print(f"host took {heard:.1f} s of sound ({host['audible']} audible frames) in a run of {time.monotonic() - STARTED:.1f} s")
+if not host['frames'] or not host['audible']:
+    sys.exit('FAILED: the sound device took nothing audible, the sound figures say nothing')
 if u32(STATE) != INGAME:
     sys.exit(f'FAILED: the route ends in state {u32(STATE)}, not in the game')
 if not moved:
