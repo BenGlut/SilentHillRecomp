@@ -5,6 +5,12 @@
   No BIOS to find. Built from <i>your own</i> disc.
 </p>
 
+<p align="center">
+  <img src="docs/readme/hero.webp" alt="Harry walks along a street of the town, in the fog, under falling snow" width="640">
+</p>
+
+<p align="center"><sub>Recorded from this port at four times the console's resolution, played by a script.</sub></p>
+
 > [!WARNING]
 > **A horror game for adults.** The game itself opens with a warning about violent and disturbing images.
 
@@ -14,12 +20,22 @@
 
 ## Contents
 
+- [What it looks like](#what-it-looks-like)
 - [What works](#what-works)
 - [Play in four steps](#play-in-four-steps)
 - [Controls](#controls)
 - [Troubleshooting](#troubleshooting)
 - For developers: [build from source](#build-from-source) and [framework](#framework)
 - [Credits](#credits), [license](#license) and [legal](#legal)
+
+## What it looks like
+
+| | | |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/title.jpg" alt="The main menu: Load, Continue, Start, Option"> | <img src="docs/screenshots/street.jpg" alt="Harry runs past a shop sign with a crab, in the fog"> | <img src="docs/screenshots/mailbox.jpg" alt="A mailbox on the pavement of the foggy street"> |
+| <img src="docs/screenshots/cafe.jpg" alt="Harry at the counter of the cafe, where the notepad saves the game"> | <img src="docs/screenshots/inventory.jpg" alt="The inventory with the handgun and its description"> | <img src="docs/screenshots/save.jpg" alt="The save screen: the memory card with one save at the cafe"> |
+
+<p align="center"><sub>Pictures from this port, at four times the console's resolution.</sub></p>
 
 ## What works
 
