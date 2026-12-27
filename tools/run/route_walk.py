@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""route_walk.py: from power-on to the title, a new game, and the first steps in the fog. Waits on the game's state word.
+  tools/heavy_lock.sh silenthill-walk tools/run/run.sh build-release tools/run/route_walk.py
+Prints the video rate, how long each screen took, the disc commands sent (0x11 GetlocP is what a LibCrypt check needs),
+the programs' unknown calls, what was interpreted and the sound."""
+import collections
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from steps import call, frame, frames, pixels, put, press, reach, report, same, say, shot, u32  # noqa: E402
+
+STATE = 0x800BC2AC                                     # g_GameWork.gameState, see NOTES.md
+MENU, INGAME = 7, 11
+commands = {}
+
+
+def disc_commands():
+    r = call('cdrom_command_history', count=2048)
+    if not r.get('ok'):
+        sys.exit(f'FAILED: no disc command history: {r}')
+    for e in r['entries']:
+        commands[e['seq']] = e['cmd']
+
+
+def state(wanted):
+    def there():
+        disc_commands()
+        return u32(STATE) == wanted
+    return there
+
+
+print('video:', call('vblank_rate'))
+reach('menu', state(MENU), keys='START', limit=300, patience=600)
+frames(60)
+shot('title')
+say('title reached; state', u32(STATE))
+reach('ingame', state(INGAME), keys='CROSS CROSS START', limit=420, patience=500)
+for i in range(8):                                     # the opening may hold the player for a while
+    frames(150)
+    shot(f'wait{i}')
+    disc_commands()
+    say('state', u32(STATE))
+before = pixels(shot('before'))
+for i in range(6):
+    put(1, 'UP')
+    frames(100)
+    shot(f'walk{i}')
+    disc_commands()
+    say('walking, state', u32(STATE))
+put(1)
+moved = not same(before, pixels(shot('after')))
+disc_commands()
+counts = collections.Counter(commands.values())
+print('disc commands:', dict(sorted(counts.items())), 'seen', len(commands), 'of', max(commands) + 1 if commands else 0)
+print('GetlocP (0x11) sent:', counts.get('0x11', 0))
+report()
+if u32(STATE) != INGAME:
+    sys.exit(f'FAILED: the route ends in state {u32(STATE)}, not in the game')
+if not moved:
+    sys.exit('FAILED: holding UP changed nothing on the screen')
+print(f'ROUTE OK at frame {frame()}: now look at logs/shots')
