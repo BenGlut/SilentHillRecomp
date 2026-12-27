@@ -46,8 +46,24 @@ for _ in range(12):                                    # running on, the player 
     frames(4)
 frames(400)
 at('after-the-chase', lambda x, z: -60 < x < 40)
-for point in ((-30, 131), (-56, 130), (-57, 118), (-57, 108), (-58, 81), (-59, 66), (-59, 55), (-58, 48)):
-    goto(*point)
+
+
+def walk(*points, near=1.3):
+    """Point by point. A point not reached is tried again from the one before, with the learnt walls forgotten."""
+    last = place()[:2]
+    for point in points:
+        for _ in range(3):
+            walls.clear()
+            if goto(*point, budget=1500, near=near):
+                break
+            walls.clear()
+            goto(*last, budget=600, near=near)
+        last = point
+
+
+walk((-30, 131), (-56, 130), (-57, 118))
+# The pavement along the park: a railing crosses it at z = 106, with the way through at its west end.
+walk((-59.2, 109), (-59.3, 100), (-59.2, 86), (-58.5, 82), (-59.2, 67), (-59.2, 56), (-59.2, 48.5), (-58.2, 47.2), near=0.6)
 
 
 def pass_door(x, z, angle, back, there):
@@ -65,12 +81,11 @@ def pass_door(x, z, angle, back, there):
 if not pass_door(-57, 47, 1024, (-58.5, 47), lambda x, z: x < -80):        # the gate of the alley
     fail('the gate of the alley did not open')
 at('alley', lambda x, z: x < -80)
-for point in ((-93, 232), (-100, 224), (-110, 224)):
-    goto(*point)
+walk((-93, 232), (-100, 224), (-110, 224))
 if not pass_door(-110, 224, 2048, (-110, 226.5), lambda x, z: x < -200):
     fail('the door at the end of the alley did not open')
 at('dark-alley', lambda x, z: x < -200)
-goto(-252, 222)
+walk((-266, 246), (-258, 234), (-252, 222))
 at('end-of-the-alley', lambda x, z: x < -200 or cafe())
 for point in ((-252, 216), (-252, 222), (-252, 212), (-252, 222), (-257, 221), (-247, 221)):
     if cafe():
