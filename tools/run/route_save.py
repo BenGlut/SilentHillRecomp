@@ -9,7 +9,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from steps import W, fail, frames, press, put, report, say, shot, u32  # noqa: E402
-from walk import INGAME, STATE, boot, door, face, goto, place  # noqa: E402
+from walk import INGAME, STATE, boot, door, face, goto, place, walk_into  # noqa: E402
 
 SAVE_SCREEN = 16                                       # g_GameWork.gameState while the card's files are shown
 
@@ -51,8 +51,9 @@ if not door(-57, 47, 1024):                            # the gate of the alley
 at('alley', lambda x, z: x < -80)
 for point in ((-93, 232), (-100, 224), (-110, 224)):
     goto(*point)
-if not door(-110, 224, 2048):                          # it sometimes opens only to the walker's next press, on the way below
-    goto(-185, 227)
+if not walk_into(((-110, 223.8), (-110.5, 224), (-109.6, 224), (-111, 224.4), (-110, 223.4)), (-110, 226.5),
+                 lambda x, z: x < -200, 2048):
+    fail('the door at the end of the alley did not open')
 at('dark-alley', lambda x, z: x < -200)
 goto(-252, 222)
 at('end-of-the-alley', lambda x, z: x < -200 or cafe())

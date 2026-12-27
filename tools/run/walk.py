@@ -112,13 +112,18 @@ def turn_to(x, z, h, tx, tz):
 
 
 def goto(tx, tz, budget=4000, near=1.3):
-    end, shots, tapped, was, moved = frame() + budget, frame(), False, None, frame()
+    end, shots, tapped, was, moved, last = frame() + budget, frame(), False, None, frame(), None
     while frame() < end:
         if u32(STATE) != INGAME:
             put(1)
             press('CROSS', after=30)
             continue
         x, z, h = place()
+        if last is not None and math.hypot(x - last[0], z - last[1]) > 20:      # a door opened on the way: stop on its other side
+            put(1)
+            say(f'  through, now at x {x:.1f} z {z:.1f}')
+            return 'through'
+        last = (x, z)
         if was is None or math.hypot(x - was[0], z - was[1]) > 0.25:
             was, moved, tapped = (x, z), frame(), False
         if math.hypot(tx - x, tz - z) < near:
@@ -182,7 +187,8 @@ def face(angle):
 def door(x, z, angle):
     """Stand before the door at (x, z), look this way and press; a door that opened moves the player far."""
     a = angle * math.pi / 2048
-    goto(x - math.sin(a) * 0.8, z - math.cos(a) * 0.8, budget=2000, near=0.6)
+    if goto(x - math.sin(a) * 0.8, z - math.cos(a) * 0.8, budget=2000, near=0.6) == 'through':
+        return True
     for attempt in range(4):
         face(angle + (0, 0, 250, -250)[attempt])
         before = place()
@@ -197,4 +203,27 @@ def door(x, z, angle):
         put(1)
         frames(10)
     say(f'  the door at {x}, {z} did not open')
+    return False
+
+
+def walk_into(tries, back, there, angle):
+    """For a door that opens only to a press while Harry leans on it: walk at points just past it (goto presses when he stops), push and
+    press, step back and try the next point. there(x, z) says the other side."""
+    for x, z in tries:
+        walls.clear()
+        goto(x, z, budget=600, near=0.2)
+        for turn in (0, 400, -400):
+            if there(*place()[:2]):
+                return True
+            face(angle + turn)
+            put(1, 'UP')
+            frames(30)
+            put(1, 'UP+CROSS')
+            frames(6)
+            put(1)
+            frames(250)
+        if there(*place()[:2]):
+            return True
+        walls.clear()
+        goto(*back, budget=400, near=0.5)
     return False
