@@ -23,6 +23,7 @@ def u8(a): return ram(a, 1)[0]
 def frame(): return call('frame')['frame']
 def say(*a): print(f'{time.time() - T0:6.1f}s frame {frame()}', *a, flush=True)
 def shot(name):
+    if dbg.STEPPED: return None            # a paused game presents nothing to picture, and a step here would not be in film.py's trace
     global _n; _n += 1; p = f'{OUT}/{_n:03d}-{name}.png'
     if os.path.exists(p): os.remove(p)
     picture(p); end = time.time() + 5                                                    # the game writes it with its next picture
