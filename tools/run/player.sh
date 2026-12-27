@@ -15,6 +15,7 @@ caffeinate -u -t 5; caffeinate -d -i -w $$ &
 R=""; M=""; trap '[ -n "$M" ] && kill $M 2>/dev/null; [ -n "$R" ] && kill $R 2>/dev/null' EXIT
 # GAME_PORT: another debug port, for a test that runs beside others on the same computer.
 export GAME_PORT="${GAME_PORT:-4383}"
+export SHOTS="$W/logs/shots-port-$GAME_PORT"         # its own pictures folder: a run beside this one empties logs/shots
 port() { lsof -nP -iTCP:$GAME_PORT -sTCP:LISTEN >/dev/null 2>&1; }
 game() { # <name> <script> [arguments]: PLAY in the window, the script, then stop the game
   local n="$1"; shift; port && { echo "port $GAME_PORT is in use"; exit 1; }
@@ -51,16 +52,16 @@ setup)
   grep "overlay toolchain" "$L/setup.log" | tail -1 | cut -c1-200; du -sh .
   kill $R; wait $R 2>/dev/null; R=""; pkill -f "$K/build-release/Silent_Hill"; true ;;
 gate)
-  K="$(cd "$K" && pwd)"; cd "$W" || exit 1; rm -rf logs/shots; mkdir -p logs/shots
+  K="$(cd "$K" && pwd)"; cd "$W" || exit 1; rm -rf "$SHOTS"; mkdir -p "$SHOTS"
   ls "$K"/saves/*.mcd "$K"/build-release/saves/*.mcd 2>/dev/null && { echo "the kit folder already has memory cards: unzip a new one"; exit 1; }
   BAD=0; game play tools/run/soak.py "${SOAK_MIN:-30}"   # a failed long run still lets the restart and "Continue" be seen
-  mv logs/shots "$L/shots-play"; mkdir -p logs/shots
+  mv "$SHOTS" "$L/shots-play"; mkdir -p "$SHOTS"
   game load tools/run/route_load.py
-  mv logs/shots "$L/shots-load"; mkdir -p logs/shots; find "$K/saves" "$K/build-release/saves" -name 'card1.mcd' -exec ls -l {} \; 2>/dev/null
+  mv "$SHOTS" "$L/shots-load"; mkdir -p "$SHOTS"; find "$K/saves" "$K/build-release/saves" -name 'card1.mcd' -exec ls -l {} \; 2>/dev/null
   exit $BAD ;;
 steps)
-  K="$(cd "$K" && pwd)"; cd "$W" || exit 1; shift 3; rm -rf logs/shots; mkdir -p logs/shots
+  K="$(cd "$K" && pwd)"; cd "$W" || exit 1; shift 3; rm -rf "$SHOTS"; mkdir -p "$SHOTS"
   BAD=0; game steps tools/run/seg.py "$@"
-  rm -rf "$L/shots-steps"; mv logs/shots "$L/shots-steps"; mkdir -p logs/shots; exit $BAD ;;
+  rm -rf "$L/shots-steps"; mv "$SHOTS" "$L/shots-steps"; mkdir -p "$SHOTS"; exit $BAD ;;
 *) sed -n 2,8p "$0"; exit 2 ;;
 esac
