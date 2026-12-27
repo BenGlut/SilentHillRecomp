@@ -49,12 +49,15 @@ at('after-the-chase', lambda x, z: -60 < x < 40)
 
 
 def walk(*points, near=1.3):
-    """Point by point. A point not reached is tried again from the one before, with the learnt walls forgotten."""
+    """Point by point. A point not reached is tried again from the one before, with the learnt walls forgotten. A door met on the way ends it."""
     last = place()[:2]
     for point in points:
         for _ in range(3):
             walls.clear()
-            if goto(*point, budget=1500, near=near):
+            got = goto(*point, budget=1500, near=near)
+            if got == 'through':
+                return
+            if got:
                 break
             walls.clear()
             goto(*last, budget=600, near=near)
@@ -81,11 +84,14 @@ def pass_door(x, z, angle, back, there):
 if not pass_door(-57, 47, 1024, (-58.5, 47), lambda x, z: x < -80):        # the gate of the alley
     fail('the gate of the alley did not open')
 at('alley', lambda x, z: x < -80)
-walk((-93, 232), (-100, 224), (-110, 224))
+# Between sheds, bins and fences: the points of a walk that got through.
+walk((-94.5, 244.2), (-92.8, 244.2), (-91.8, 240), (-91.8, 235.5), (-92.5, 233), (-92.8, 231), (-93.8, 228.6), (-98.3, 228.3), (-101.4, 226.4),
+     (-104, 226.6), (-107, 226.6), (-109.5, 225.1), near=0.7)
 if not pass_door(-110, 224, 2048, (-110, 226.5), lambda x, z: x < -200):
     fail('the door at the end of the alley did not open')
 at('dark-alley', lambda x, z: x < -200)
-walk((-266, 246), (-258, 234), (-252, 222))
+frames(300)                                            # what is found there holds Harry for a moment
+walk((-268.3, 253.3), (-266.9, 247.8), (-265.1, 244.1), (-261.2, 244.1), (-258.3, 235.7), (-256.2, 228.3), (-253.3, 228.3), (-252, 222), near=0.8)
 at('end-of-the-alley', lambda x, z: x < -200 or cafe())
 for point in ((-252, 216), (-252, 222), (-252, 212), (-252, 222), (-257, 221), (-247, 221)):
     if cafe():
