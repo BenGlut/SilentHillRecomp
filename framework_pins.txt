@@ -1,4 +1,4 @@
-psxrecomp=ce5a9dee (ce5a9deee570719ccc53f9e6d380f4cf6527324f) BenGlut/psxrecomp kit-common, the newest common head on 2026-12-27.
+psxrecomp=01a981b5 (01a981b5b038b06b42f8969eec091a354d8e03fe) BenGlut/psxrecomp silenthill-xor-prepared = kit-common ce5a9dee + 1 commit (unscrambling of prepared files, for this game overlay profile).
 recomp-ui=c40e9d5 (c40e9d59d172b690ccc05fec3c3f59acc91ba279) BenGlut/recomp-ui micro-machines-v3-kit = upstream 298a4c5 + 1 commit
 recomp-net=c28e239 (c28e2391e2f2cb639c08b2ff24bb030248b8cd4f)
 retcomm-rbengine=28a2a47 (28a2a472986a7d692d0378a22e756b0936413507)
