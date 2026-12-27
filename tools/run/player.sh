@@ -13,12 +13,14 @@ export SDL_AUDIO_DRIVER="${GAME_AUDIO:-dummy}" SDL_AUDIODRIVER="${GAME_AUDIO:-du
 # A sleeping screen leaves the launcher undrawn and no click arrives, in silence: wake it and keep it awake while this script runs.
 caffeinate -u -t 5; caffeinate -d -i -w $$ &
 R=""; M=""; trap '[ -n "$M" ] && kill $M 2>/dev/null; [ -n "$R" ] && kill $R 2>/dev/null' EXIT
-port() { lsof -nP -iTCP:4383 -sTCP:LISTEN >/dev/null 2>&1; }
+# GAME_PORT: another debug port, for a test that runs beside others on the same computer.
+export GAME_PORT="${GAME_PORT:-4383}"
+port() { lsof -nP -iTCP:$GAME_PORT -sTCP:LISTEN >/dev/null 2>&1; }
 game() { # <name> <script> [arguments]: PLAY in the window, the script, then stop the game
-  local n="$1"; shift; port && { echo "port 4383 is in use"; exit 1; }
+  local n="$1"; shift; port && { echo "port $GAME_PORT is in use"; exit 1; }
   [ "$SOUND_MUTED" = 1 ] && "$PY" tools/run/mute.py "$K/build-release/settings.toml"
   ( cd "$K/build-release" && PSX_DEBUG_SERVER=1 PSX_X_INPUT_INJECT_FULL=1 PSX_INTERNAL_RESOLUTION=4x PSX_AA_MODE=off LNG_FORCE_USABLE_BOUNDS=1920x1080 LNG_TEST_HIDDEN=1 PSX_HIDDEN_WINDOW=1 \
-      LNG_SCRIPT="wait:60;shot:$L/$n-launcher.png;play" exec ./Silent_Hill --debug-port 4383 --disc "$CUE" ) > "$L/$n-game.log" 2>&1 & R=$!
+      LNG_SCRIPT="wait:60;shot:$L/$n-launcher.png;play" exec ./Silent_Hill --debug-port $GAME_PORT --disc "$CUE" ) > "$L/$n-game.log" 2>&1 & R=$!
   for _ in $(seq 240); do port && break; kill -0 $R 2>/dev/null || break; sleep 0.5; done
   port || { echo "FAILED: the game did not open"; tail -8 "$L/$n-game.log" | cut -c1-300; exit 1; }
   grep -q '\[dbg\] script' "$L/$n-game.log" || { echo "FAILED: the launcher took no script, PLAY was never pressed"; exit 1; }

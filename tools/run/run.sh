@@ -12,12 +12,13 @@ export PSX_VSYNC=0 PSX_X_INPUT_INJECT_FULL=1 SDL_AUDIO_DRIVER="${GAME_AUDIO:-dum
 [ "${GAME_AUDIO:-dummy}" = dummy ] || [ "$SOUND_MUTED" = 1 ] || { echo "a real sound device needs SOUND_MUTED=1"; exit 2; }
 [ "$SOUND_MUTED" = 1 ] && "$PY" tools/run/mute.py "$DIR/settings.toml"
 [ -n "${IR:-}" ] || export PSX_SUPERSAMPLE=1.0             # IR=4x: draw at four times the console's resolution (film, stills)
-listening() { lsof -nP -iTCP:4383 -sTCP:LISTEN >/dev/null 2>&1; }
-listening && { echo "port 4383 is in use"; exit 1; }
+export GAME_PORT="${GAME_PORT:-4383}"                      # another port for a run beside others on the same computer
+listening() { lsof -nP -iTCP:$GAME_PORT -sTCP:LISTEN >/dev/null 2>&1; }
+listening && { echo "port $GAME_PORT is in use"; exit 1; }
 CUE="$(ls ISO/*.cue | head -1)"; G=""; trap '[ -n "$G" ] && { kill $G 2>/dev/null; wait $G 2>/dev/null; }' EXIT
 start() {                                   # 0 = the game runs and its debug server listens
   echo "window: $1"
-  ( cd "$DIR" && exec ./Silent_Hill --no-launcher "$1" --game game.toml --disc "$W/$CUE" --memcard-dir "$W/saves-test" --debug-port 4383 ${GAME_ARGS:-} ) > logs/game.log 2>&1 &
+  ( cd "$DIR" && exec ./Silent_Hill --no-launcher "$1" --game game.toml --disc "$W/$CUE" --memcard-dir "$W/saves-test" --debug-port $GAME_PORT ${GAME_ARGS:-} ) > logs/game.log 2>&1 &
   G=$!
   for _ in $(seq 120); do listening && return 0; kill -0 $G 2>/dev/null || return 1; sleep 0.5; done
   return 1
