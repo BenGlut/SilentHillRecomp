@@ -1,0 +1,8 @@
+# Silent Hill: symbol map (psxrecomp/docs/SYMBOLS.md).
+
+[[func]]
+pc = 0x80012F5C
+name = "BootEntry"
+emit = false
+status = "guessed"
+note = "SYSTEM.CNF / EXE entry PC (probe seed)"
