@@ -1,0 +1,49 @@
+#!/bin/bash
+# player.sh <kit.zip> <new folder> <setup|gate>: what a new player does with the kit, in a hidden window and silent (after Crash Bash's).
+# Heavy: tools/heavy_lock.sh silenthill-kit-setup ... setup; tools/heavy_lock.sh silenthill-gate ... gate. The folder goes under work/.
+#  setup   unzip, open the program, click Generate & rebuild (SETUP_CLICK="x,y"; "none" = only a picture of the window), wait until the built
+#          game opens by itself. The disc is given on the command line: a script cannot drive the "Browse Disc" file window.
+#  gate    open the built program, press PLAY, walk from power-on to the save at the cafe and stay until 30 minutes are done at 4x
+#          (soak.py); quit; start again, press PLAY, "Continue" (route_load.py).
+source "$(dirname "$0")/env.sh"; Z="$1"; K="$2"; L="$W/logs/player"; mkdir -p "$L"; CUE="$W/$(ls ISO/*.cue | head -1)"; : "${SETUP_CLICK:=374,783}"
+export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy PSX_VSYNC=0
+# A sleeping screen leaves the launcher undrawn and no click arrives, in silence: wake it and keep it awake while this script runs.
+caffeinate -u -t 5; caffeinate -d -i -w $$ &
+R=""; M=""; trap '[ -n "$M" ] && kill $M 2>/dev/null; [ -n "$R" ] && kill $R 2>/dev/null' EXIT
+port() { lsof -nP -iTCP:4383 -sTCP:LISTEN >/dev/null 2>&1; }
+game() { # <name> <script> [arguments]: PLAY in the window, the script, then stop the game
+  local n="$1"; shift; port && { echo "port 4383 is in use"; exit 1; }
+  ( cd "$K/build-release" && PSX_DEBUG_SERVER=1 PSX_X_INPUT_INJECT_FULL=1 PSX_INTERNAL_RESOLUTION=4x PSX_AA_MODE=off LNG_FORCE_USABLE_BOUNDS=1920x1080 LNG_TEST_HIDDEN=1 \
+      LNG_SCRIPT="wait:60;shot:$L/$n-launcher.png;play" exec ./Silent_Hill --hidden-window --debug-port 4383 --disc "$CUE" ) > "$L/$n-game.log" 2>&1 & R=$!
+  for _ in $(seq 240); do port && break; kill -0 $R 2>/dev/null || break; sleep 0.5; done
+  port || { echo "FAILED: the game did not open"; tail -8 "$L/$n-game.log" | cut -c1-300; exit 1; }
+  : > "$L/$n-rss.txt"; ( while kill -0 $R 2>/dev/null; do ps -o rss= -p $R >> "$L/$n-rss.txt"; sleep 10; done ) & M=$!
+  uptime; CARD_ROOT="$K" "$PY" "$@"; local c=$?; uptime
+  kill $M 2>/dev/null; wait $M 2>/dev/null; M=""; kill $R 2>/dev/null; wait $R 2>/dev/null; R=""
+  echo "$n: exit $c, memory at most $(sort -n "$L/$n-rss.txt" | tail -1 | awk '{printf "%d", $1/1024}') MB"
+  [ $c = 0 ] || { grep -v 'overflow dropped' "$L/$n-game.log" | tail -5 | cut -c1-300; exit 1; }
+}
+case "$3" in
+setup)
+  [ -e "$K" ] && { echo "$K exists"; exit 2; }
+  Z="$(cd "$(dirname "$Z")" && pwd)/$(basename "$Z")"; mkdir -p "$K" && unzip -q "$Z" -d "$K" || exit 1; K="$(cd "$K" && pwd)"
+  echo "zip $(shasum -a 256 "$Z" | cut -c1-16)"; KP="$PATH"; cd "$K" || exit 1; echo "VERSION $(cat VERSION)"; T=$(date +%s)
+  S="wait:120;shot:$L/setup1.png"; [ "$SETUP_CLICK" != none ] && S="$S;click:$SETUP_CLICK;wait:600;shot:$L/setup2.png;wait:54000" || S="$S;quit"
+  env -i KIT_PATH="$KP" PSX_VSYNC=0 SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy HOME="$HOME" USER="$USER" TERM=xterm TMPDIR="$TMPDIR" LNG_FORCE_USABLE_BOUNDS=1920x1080 LNG_TEST_HIDDEN=1 LNG_SCRIPT="$S" CUE="$CUE" \
+    zsh -lc 'export PATH="$KIT_PATH"; echo "python3: $(python3 --version)"; exec ./Silent_Hill --disc "$CUE"' > "$L/setup.log" 2>&1 & R=$!
+  [ "$SETUP_CLICK" = none ] && { wait $R; R=""; tail -3 "$L/setup.log" | cut -c1-200; exit 0; }
+  for i in $(seq 300); do sleep 5; grep -q "game config .*build-release" "$L/setup.log" && break; kill -0 $R 2>/dev/null || break
+    [ "$i" = 36 ] && [ ! -d build-release ] && { echo "nothing is being built after 3 minutes: see setup2.png"; break; }; done; sleep 10
+  grep -q "game config .*build-release" "$L/setup.log" || { echo "FAILED: the game's window did not open"; tail -8 "$L/setup.log" | cut -c1-300; exit 1; }
+  echo "built, and the game's window opened by itself: $(( $(date +%s) - T )) s"; head -1 "$L/setup.log"
+  echo "program: $(grep PSX_DIAGNOSTIC_RINGS build-release/CMakeCache.txt)"; du -sh .
+  kill $R; wait $R 2>/dev/null; R=""; pkill -f "$K/build-release/Silent_Hill"; true ;;
+gate)
+  K="$(cd "$K" && pwd)"; cd "$W" || exit 1; rm -rf logs/shots; mkdir -p logs/shots
+  ls "$K"/saves/*.mcd "$K"/build-release/saves/*.mcd 2>/dev/null && { echo "the kit folder already has memory cards: unzip a new one"; exit 1; }
+  game play tools/run/soak.py "${SOAK_MIN:-30}"
+  mv logs/shots "$L/shots-play"; mkdir -p logs/shots
+  game load tools/run/route_load.py
+  mv logs/shots "$L/shots-load"; mkdir -p logs/shots; find "$K/saves" "$K/build-release/saves" -name 'card1.mcd' -exec ls -l {} \; 2>/dev/null ;;
+*) sed -n 2,7p "$0"; exit 2 ;;
+esac

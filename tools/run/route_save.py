@@ -28,8 +28,9 @@ def cafe():
 
 
 def saved():
-    path = f'{W}/saves-test/card1.mcd'
-    return os.path.exists(path) and b'SLES-01514' in open(path, 'rb').read(8192)   # the card's directory
+    root = os.environ.get('CARD_ROOT')                 # an installed kit keeps its cards in saves/ or build-release/saves/
+    paths = [f'{root}/saves/card1.mcd', f'{root}/build-release/saves/card1.mcd'] if root else [f'{W}/saves-test/card1.mcd']
+    return any(os.path.exists(p) and b'SLES-01514' in open(p, 'rb').read(8192) for p in paths)   # the card's directory
 
 
 if saved():
