@@ -5,6 +5,7 @@ SOUND_MUTED=1 (a real sound device at volume 0): nothing can be audible, so the 
 Started by player.sh gate on the program a new player built."""
 import os
 import sys
+import threading
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -37,10 +38,25 @@ def pictures(seconds=10):
     return (f1 - f0) / (t1 - t0), swaps / (t1 - t0)
 
 
+def watch_gaps():
+    """Say when each sound gap happens, and on which screen: the count at the end does not."""
+    seen = zero['underruns']
+    while True:
+        time.sleep(0.5)
+        try:
+            now = call('audio_stats').get('out', {}).get('underruns')
+            if now != seen:
+                say(f'gap: {now} so far (+{now - seen}), state {u32(STATE)}')
+                seen = now
+        except (OSError, ValueError, TypeError):
+            return                                     # the game is gone
+
+
 zero = numbers()                                       # the sound device is counted from here, the route included
 say(f"before the route: sound gaps {zero['underruns']}")
-import route_save                                      # noqa: E402,F401  (runs the route, ends with "ROUTE SAVE OK")
 from walk import INGAME, STATE, goto, place  # noqa: E402
+threading.Thread(target=watch_gaps, daemon=True).start()
+import route_save                                      # noqa: E402,F401  (runs the route, ends with "ROUTE SAVE OK")
 
 first = last = numbers()
 minute, slowest = 0, 1000.0
