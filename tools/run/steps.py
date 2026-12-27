@@ -81,6 +81,13 @@ def reach(name, there, keys='START CROSS', limit=150, port=1, every=40, patience
             press(keys[k % len(keys)], port); k += 1; still = 1; last = frame()
         else: frames(every)
     fail(f'{name} never came in {limit} s and {k} presses')
+def recorded(cmd, **args):
+    """The answer of a command that needs the engine's diagnostic recorders, or None: a player's program has none (PSX_BUILD_MODE=release)."""
+    r = call(cmd, **args)
+    if r.get('ok'): return r
+    if 'unavailable in player builds' not in str(r): fail(f'{cmd}: {r}')
+    return None
+
 def report():
     """The three figures every route ends with. Fails on code that nobody translated."""
     m = call('dispatch_stats'); print('unknown dispatches:', m); print('interpreter:', call('dirty_ram_stats').get('insns_run'), 'instructions')

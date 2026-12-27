@@ -46,6 +46,28 @@ place, native resolution; neither was compared with a real console):
 
 An HD picture or an option is compared with the OpenGL one: the grain and the fog must stay.
 
+## Build mode: no diagnostic recorders in the player's program
+
+`CMakeLists.txt` asks for `PSX_BUILD_MODE=release` when nothing else was asked: the engine's diagnostic recorders are left out. A
+development build (`tools/run/build.sh measure`, in `build-measure/`) keeps them; a test that reads a recorder needs it.
+
+## Measures
+
+First street, engine f33b5dde, Mac mini M4, 2026-12-27, window hidden, sound to a dummy device; other jobs were running on the machine
+(load about 4). Same route (`tools/run/measure.py`), the recorders being the only difference.
+
+| | Player's program | With the recorders |
+|---|---|---|
+| Speed (49.75 is full speed) | 49.68 fields a second | 49.79 fields a second |
+| New pictures a second in the street | 24.9 | 24.9 |
+| Resident memory, at most | 190 MB | 800 MB |
+| Sound underruns | 0 | 0 |
+
+- The street shows one new picture every second field, with or without the recorders. Not compared with a real console.
+- The main menu is an interlaced screen (320x510); the street is progressive (320x255). The menu's own rate was not measured.
+- The first time a map program is visited it is interpreted until the computer has compiled it in the background: in one run with an
+  empty cache, 62 million instructions (3 % of all), at full speed. With the cache filled: about 3,000 to 4,000 instructions.
+
 ## Commands
 
 Heavy jobs go one at a time through `tools/heavy_lock.sh`. Debug port 4383. The disc is read from `ISO/`, which git ignores.
@@ -55,4 +77,6 @@ Start one only if the one before ended with 0.
 tools/heavy_lock.sh silenthill-gen tools/run/generate.sh
 tools/heavy_lock.sh silenthill-build tools/run/build.sh
 tools/heavy_lock.sh silenthill-first tools/run/run.sh build-release tools/run/first_run.py
+tools/heavy_lock.sh silenthill-measure tools/run/measure.sh build-release build-measure   # speed and memory
+tools/heavy_lock.sh silenthill-route-seg tools/run/run.sh build-release tools/run/seg.py boot save:1   # one stretch of a route
 ```
