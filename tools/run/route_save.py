@@ -93,10 +93,12 @@ for attempt in range(60):
         break
 face(1024)
 at('notepad', lambda x, z: cafe())
-for n in range(40):                                    # the notepad's words, the card, the slot, the file
+for n in range(60):                                    # the notepad's words, the card, the slot, the file
     if saved():
         break
-    face(1024) if u32(STATE) == INGAME else None
+    if u32(STATE) == INGAME:                           # a press from 30 cm too far does nothing: stand right at the counter and look at the pad
+        goto(4.5, 265.9, budget=200, near=0.15)
+        face((1024, 1069, 1120, 960)[n % 4])
     press('CROSS', after=150)
     if n % 4 == 3:
         shot('saving')
