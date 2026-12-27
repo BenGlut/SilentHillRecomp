@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """measure.py: the four figures of a new port, taken while walking in the first street, plus the sound rate and what is interpreted.
-  tools/heavy_lock.sh silenthill-route-measure tools/run/run.sh build-release tools/run/measure.py
-New pictures a second, GTE projections a frame, pad reads a frame, bytes sent to video memory a frame."""
+  tools/run/build.sh measure
+  tools/heavy_lock.sh silenthill-route-measure tools/run/run.sh build-measure tools/run/measure.py
+New pictures a second, GTE projections a frame, pad reads a frame, bytes sent to video memory a frame. The GTE and video memory figures are
+recorded only by a build with the debug tools (build-measure/); the others are the same on build-release/."""
 import collections
 import os
 import sys
@@ -88,7 +90,10 @@ print(f'video: {rate["video_standard"]}, {hz:.2f} frames a second')
 print(f'pictures: {new} new in {seen} frames = {new * hz / seen if seen else 0:.1f} new a second')
 print(f'sound: {(spu1 - spu0) / (frames1 - frames0):.0f} samples a frame ({44100 / hz:.0f} is normal speed)')
 gte = ask('gte_frame_stats', frames=200)['frames']
-print(f'GTE: {sum(f["nproj"] for f in gte) / max(1, len(gte)):.0f} vertices projected a frame over {len(gte)} frames')
+if gte:
+    print(f'GTE: {sum(f["nproj"] for f in gte) / len(gte):.0f} vertices projected a frame over {len(gte)} frames')
+else:
+    print('GTE: not recorded (build without the debug tools)')
 before = ask('sio_trace', count=1)['total']
 start = frame()
 frames(40)
@@ -101,7 +106,10 @@ host = next(t for t in ask('audio_stats')['taps'] if t['name'] == 'host')
 out = ask('audio_stats')['out']
 print(f'sound device: host took {host["frames"] / host["rate"]:.1f} s ({host["audible"]} audible frames), underruns {out.get("underruns")}')
 print(f'disc: {len(commands)} commands seen of {max(commands) + 1}, GetlocP (0x11) {list(commands.values()).count("0x11")}')
-print(f'textures: GPU words a frame {words}; bytes copied to video memory a frame {copies}')
+if any(words):
+    print(f'textures: GPU commands a frame {words}; bytes copied to video memory a frame {copies}')
+else:
+    print('textures: not recorded (build without the debug tools)')
 rows, skip = [], 0
 while True:                                            # the answer holds one page of addresses at a time
     interp = ask('dirty_ram_stats', skip=skip)

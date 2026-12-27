@@ -30,6 +30,22 @@
 
 Pictures on the disc: [docs/hd-places.md](docs/hd-places.md).
 
+## The fog, the grain and the two renderers
+
+The fog of the first street is made of smooth colour steps with the console's grain over them (compared on a Mac mini M4, same route, same
+place, native resolution; neither was compared with a real console):
+
+| OpenGL (the reference) | Software |
+|---|---|
+| ![the street with the grain](docs/pictures/fog-opengl.png) | ![the street with bands of colour](docs/pictures/fog-software.png) |
+
+- The console's graphics chip adds a small 4x4 pattern to shaded polygons before it cuts their colours to 15 bits, when the game asks for it.
+- The OpenGL renderer does the same (`[video] dithering`, on by default).
+- The software renderer does not (`psxrecomp/runtime/src/gpu_sw_renderer.c`, "no dithering here"), so the road shows bands of colour.
+  This is the framework's behaviour, not this game's.
+
+An HD picture or an option is compared with the OpenGL one: the grain and the fog must stay.
+
 ## Commands
 
 Heavy jobs go one at a time through `tools/heavy_lock.sh`. Debug port 4383. The disc is read from `ISO/`, which git ignores.
