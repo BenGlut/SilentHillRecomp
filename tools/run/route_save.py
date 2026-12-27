@@ -4,12 +4,14 @@
 Start with empty memory cards (saves-test/card*.mcd removed): a card with a save changes what the main menu proposes.
 route_load.py, started after it, is the other half of the proof: quit, start, continue from the card.
 The points are those of the map programs (walk.py says where their layout comes from)."""
+import math
 import os
+import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from steps import W, fail, frames, press, put, report, say, shot, u32  # noqa: E402
-from walk import INGAME, STATE, boot, door, face, goto, place, walk_into  # noqa: E402
+from walk import INGAME, STATE, boot, door, face, goto, place, walk_into, walls  # noqa: E402
 
 SAVE_SCREEN = 16                                       # g_GameWork.gameState while the card's files are shown
 
@@ -63,8 +65,19 @@ for point in ((-252, 216), (-252, 222), (-252, 212), (-252, 222), (-257, 221), (
     goto(*point, budget=2000)
 frames(600)
 at('cafe', lambda x, z: cafe())
-for x, z, near in ((1.5, 266.3, 0.6), (3.0, 266.6, 0.5), (4.2, 265.9, 0.4)):
-    goto(x, z, near=near)
+# Chairs and tables stand between the door and the notepad, and the walker sometimes stays caught behind one: try several ways, then any point
+# of the room (the same ones in every run), until the notepad is reached.
+ways = [((1.5, 266.3), (3.0, 266.6)), ((3.2, 268.6), (3.2, 266.9)), ((0.6, 268.6), (0.8, 266.4), (3.0, 266.6)), ((3.8, 269.5), (3.6, 267.2))]
+rng = random.Random(1514)
+for attempt in range(60):
+    walls.clear()
+    for x, z in ways[attempt] if attempt < len(ways) else ((rng.uniform(0, 4.5), rng.uniform(266, 270.5)),):
+        goto(x, z, budget=900, near=0.6)
+    goto(4.2, 265.9, budget=900, near=0.4)
+    x, z, _ = place()
+    say(f'  way {attempt + 1} to the notepad ends at x {x:.1f} z {z:.1f}')
+    if saved() or math.hypot(x - 4.4, z - 265.9) < 0.6:
+        break
 face(1024)
 at('notepad', lambda x, z: cafe())
 for n in range(40):                                    # the notepad's words, the card, the slot, the file
