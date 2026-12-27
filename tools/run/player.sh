@@ -26,7 +26,7 @@ game() { # <name> <script> [arguments]: PLAY in the window, the script, then sto
   uptime; CARD_ROOT="$K" "$PY" "$@"; local c=$?; uptime
   kill $M 2>/dev/null; wait $M 2>/dev/null; M=""; kill $R 2>/dev/null; wait $R 2>/dev/null; R=""
   echo "$n: exit $c, memory at most $(sort -n "$L/$n-rss.txt" | tail -1 | awk '{printf "%d", $1/1024}') MB"
-  [ $c = 0 ] || { grep -v 'overflow dropped' "$L/$n-game.log" | tail -5 | cut -c1-300; exit 1; }
+  [ $c = 0 ] || { grep -v 'overflow dropped' "$L/$n-game.log" | tail -5 | cut -c1-300; BAD=1; return 1; }
 }
 case "$3" in
 setup)
@@ -51,10 +51,11 @@ setup)
 gate)
   K="$(cd "$K" && pwd)"; cd "$W" || exit 1; rm -rf logs/shots; mkdir -p logs/shots
   ls "$K"/saves/*.mcd "$K"/build-release/saves/*.mcd 2>/dev/null && { echo "the kit folder already has memory cards: unzip a new one"; exit 1; }
-  game play tools/run/soak.py "${SOAK_MIN:-30}"
+  BAD=0; game play tools/run/soak.py "${SOAK_MIN:-30}"   # a failed long run still lets the restart and "Continue" be seen
   mv logs/shots "$L/shots-play"; mkdir -p logs/shots
   game load tools/run/route_load.py
-  mv logs/shots "$L/shots-load"; mkdir -p logs/shots; find "$K/saves" "$K/build-release/saves" -name 'card1.mcd' -exec ls -l {} \; 2>/dev/null ;;
+  mv logs/shots "$L/shots-load"; mkdir -p logs/shots; find "$K/saves" "$K/build-release/saves" -name 'card1.mcd' -exec ls -l {} \; 2>/dev/null
+  exit $BAD ;;
 steps)
   K="$(cd "$K" && pwd)"; cd "$W" || exit 1; shift 3; rm -rf logs/shots; mkdir -p logs/shots
   game steps tools/run/seg.py "$@"

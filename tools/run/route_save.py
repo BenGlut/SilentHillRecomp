@@ -10,7 +10,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from steps import W, fail, frames, press, put, report, say, shot, u32  # noqa: E402
+from steps import W, call, fail, frames, press, put, report, say, shot, u32  # noqa: E402
 from walk import INGAME, STATE, boot, door, face, goto, place, walk_into, walls  # noqa: E402
 
 SAVE_SCREEN = 16                                       # g_GameWork.gameState while the card's files are shown
@@ -18,7 +18,7 @@ SAVE_SCREEN = 16                                       # g_GameWork.gameState wh
 
 def at(what, good):
     x, z, _ = place()
-    say(f'{what}: x {x:.1f} z {z:.1f}, state {u32(STATE)}')
+    say(f"{what}: x {x:.1f} z {z:.1f}, state {u32(STATE)}, sound gaps so far {call('audio_stats').get('out', {}).get('underruns')}")
     if not good(x, z):
         fail(f'the route lost its way at: {what}')
     shot(what)

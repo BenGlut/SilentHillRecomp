@@ -38,6 +38,7 @@ def pictures(seconds=10):
 
 
 zero = numbers()                                       # the sound device is counted from here, the route included
+say(f"before the route: sound gaps {zero['underruns']}")
 import route_save                                      # noqa: E402,F401  (runs the route, ends with "ROUTE SAVE OK")
 from walk import INGAME, STATE, goto, place  # noqa: E402
 
