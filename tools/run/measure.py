@@ -11,6 +11,15 @@ from steps import call, frame, frames, put, reach, say, shot, u32  # noqa: E402
 
 STATE = 0x800BC2AC                                     # g_GameWork.gameState, see NOTES.md
 MENU, INGAME = 7, 11
+# Where each program of this disc is loaded (NOTES.md); an address belongs to the last one that starts at or below it.
+PROGRAMS = [(0x00000000, 'BIOS in RAM'), (0x80010000, 'start program'), (0x80025690, 'engine (BODYPROG)'), (0x800C8B68, 'item screen'),
+            (0x800CB370, 'map'), (0x801E2600, 'menu screens')]
+commands = {}
+
+
+def disc_commands():
+    for e in ask('cdrom_command_history', count=2048)['entries']:
+        commands[e['seq']] = e['cmd']
 TMP = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'logs', 'ring.png')
 
 
@@ -44,8 +53,15 @@ def uploads(last):
     return len(r['entries']), total
 
 
-reach('menu', lambda: u32(STATE) == MENU, keys='START', limit=300, patience=600)
-reach('ingame', lambda: u32(STATE) == INGAME, keys='CROSS CROSS START', limit=420, patience=500)
+def state(wanted):
+    def there():
+        disc_commands()
+        return u32(STATE) == wanted
+    return there
+
+
+reach('menu', state(MENU), keys='START', limit=300, patience=600)
+reach('ingame', state(INGAME), keys='CROSS CROSS START', limit=420, patience=500)
 frames(1200)                                           # the opening walks by itself, then the player has the street
 shot('street')
 say('state', u32(STATE))
@@ -56,12 +72,14 @@ words, copies = [], []
 for turn in range(8):
     put(1, 'UP' if turn % 4 < 3 else 'RIGHT')
     frames(60)
+    disc_commands()
     a, b = pictures()
     seen, new = seen + a, new + b
     n, size = uploads(frame() - 2)
     words.append(n)
     copies.append(size)
 put(1)
+disc_commands()
 frames1, spu1 = frame(), next(t for t in ask('audio_stats')['taps'] if t['name'] == 'spu_out')['frames']
 rate = ask('vblank_rate')
 hz = 33868800 / rate['vblank_cycles']
@@ -79,6 +97,10 @@ passed = frame() - start
 recent = trace['entries'][-min(len(trace['entries']), trace['total'] - before):]
 polls = collections.Counter(e['slot0'] for e in recent if int(e['tx'], 16) == 0x42)
 print(f'pads: {sum(polls.values())} read commands in {passed} frames, by slot0 flag {dict(polls)}')
+host = next(t for t in ask('audio_stats')['taps'] if t['name'] == 'host')
+out = ask('audio_stats')['out']
+print(f'sound device: host took {host["frames"] / host["rate"]:.1f} s ({host["audible"]} audible frames), underruns {out.get("underruns")}')
+print(f'disc: {len(commands)} commands seen of {max(commands) + 1}, GetlocP (0x11) {list(commands.values()).count("0x11")}')
 print(f'textures: GPU words a frame {words}; bytes copied to video memory a frame {copies}')
 rows, skip = [], 0
 while True:                                            # the answer holds one page of addresses at a time
@@ -90,4 +112,9 @@ while True:                                            # the answer holds one pa
 print(f'interpreter: {interp["insns_run"]} instructions in {frame()} frames, at {len(rows)} addresses; busiest:')
 for e in sorted(rows, key=lambda e: -e['insns'])[:12]:
     print(f'  {e["pc"]} {e["insns"]} instructions, {e["hits"]} times')
+where = collections.Counter()
+for e in rows:
+    at = int(e['pc'], 16) & 0x1FFFFFFF | 0x80000000
+    where[[name for base, name in PROGRAMS if at >= (base | 0x80000000)][-1]] += e['insns']
+print('interpreted by program:', ', '.join(f'{name} {n} ({100 * n / sum(where.values()):.1f} %)' for name, n in where.most_common()))
 print('MEASURE OK')
