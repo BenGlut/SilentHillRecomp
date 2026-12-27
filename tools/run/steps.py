@@ -5,6 +5,7 @@ reach() presses as soon as the picture was the same three times (a legal screen,
 (a moving picture that waits). A pulsing word or a small sprite counts as the same picture. Fails loudly: exit 1, picture <name>-failed.png."""
 import os, struct, sys, time, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dbg
 from dbg import call, frames, picture
 W = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 OUT = f'{W}/logs/shots'; os.makedirs(OUT, exist_ok=True)
@@ -37,6 +38,7 @@ def put(port, keys=''):
     """Hold these buttons ('UP+CROSS'; '' = none). The pad stays plugged in."""
     b = NONE
     for k in filter(None, keys.split('+')): b &= ~(1 << BIT[k])
+    dbg.held = b
     r = call('set_input', port=port, buttons=hex(b), connected=1)
     if not r.get('ok'): fail(f'pad {port}: {r}')
 def press(keys, port=1, hold=6, after=20): put(port, keys); frames(hold); put(port); frames(after)

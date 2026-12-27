@@ -14,9 +14,18 @@ def call(cmd, tcp_port=4383, **kw):  # 'port' is a server field (pad port), not 
         if not c: break
         buf += c
     s.close(); return json.loads(buf)
+STEPPED = False       # film.py: the game is paused (PSX_X_DEBUG_PAUSE=1) and runs only as many VBlanks as asked
+trace = None          # film.py: a list of [buttons, VBlanks] while a scene is being found
+held = 0xFFFF
 def frames(n):
     """Wait until the game made n more VBlanks: the same time for the game whether it is paced or runs as fast as it can."""
     import time
+    if STEPPED:
+        if trace is not None and n > 0: trace.append([held, n])
+        while n > 0:                       # 5 seconds of play at most in one call, or the server gives up
+            k = min(n, 250); r = call('step', frames=k, wait=True); n -= k
+            if not r.get('ok'): raise SystemExit(f'FAILED: step: {r}')
+        return
     end = call('frame')['frame'] + n; limit = time.time() + 5 + n / 5
     while call('frame')['frame'] < end:
         if time.time() > limit: raise SystemExit('FAILED: the game stands still')
