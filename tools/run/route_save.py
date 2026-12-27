@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""route_save.py: one unbroken run from power-on to the first save: the foggy street, the alley, the cafe, the red notepad, the memory card.
+  tools/run/run.sh build-release tools/run/route_save.py
+Start with empty memory cards (saves-test/card*.mcd removed): a card with a save changes what the main menu proposes.
+route_load.py, started after it, is the other half of the proof: quit, start, continue from the card.
+The points are those of the map programs (walk.py says where their layout comes from)."""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from steps import W, fail, frames, press, put, report, say, shot, u32  # noqa: E402
+from walk import INGAME, STATE, boot, door, face, goto, place  # noqa: E402
+
+SAVE_SCREEN = 16                                       # g_GameWork.gameState while the card's files are shown
+
+
+def at(what, good):
+    x, z, _ = place()
+    say(f'{what}: x {x:.1f} z {z:.1f}, state {u32(STATE)}')
+    if not good(x, z):
+        fail(f'the route lost its way at: {what}')
+    shot(what)
+
+
+def cafe():
+    x, z, _ = place()
+    return x > -10 and z > 250
+
+
+def saved():
+    path = f'{W}/saves-test/card1.mcd'
+    return os.path.exists(path) and b'SLES-01514' in open(path, 'rb').read(8192)   # the card's directory
+
+
+if saved():
+    sys.exit('FAILED: the card already holds a save of this game: remove saves-test/card*.mcd first')
+boot()
+at('street', lambda x, z: -60 < x < 40)
+for _ in range(12):                                    # running on, the player meets the daughter; the scenes play by themselves
+    put(1, 'UP+SQUARE')
+    frames(150)
+    put(1)
+    frames(4)
+frames(400)
+at('after-the-chase', lambda x, z: -60 < x < 40)
+for point in ((-30, 131), (-56, 130), (-57, 118), (-57, 108), (-58, 81), (-59, 66), (-59, 55), (-58, 48)):
+    goto(*point)
+if not door(-57, 47, 1024):                            # the gate of the alley
+    fail('the gate of the alley did not open')
+at('alley', lambda x, z: x < -80)
+for point in ((-93, 232), (-100, 224), (-110, 224)):
+    goto(*point)
+if not door(-110, 224, 2048):                          # it sometimes opens only to the walker's next press, on the way below
+    goto(-185, 227)
+at('dark-alley', lambda x, z: x < -200)
+goto(-252, 222)
+at('end-of-the-alley', lambda x, z: x < -200 or cafe())
+for point in ((-252, 216), (-252, 222), (-252, 212), (-252, 222), (-257, 221), (-247, 221)):
+    if cafe():
+        break
+    goto(*point, budget=2000)
+frames(600)
+at('cafe', lambda x, z: cafe())
+for x, z, near in ((1.5, 266.3, 0.6), (3.0, 266.6, 0.5), (4.2, 265.9, 0.4)):
+    goto(x, z, near=near)
+face(1024)
+at('notepad', lambda x, z: cafe())
+for n in range(40):                                    # the notepad's words, the card, the slot, the file
+    if saved():
+        break
+    face(1024) if u32(STATE) == INGAME else None
+    press('CROSS', after=150)
+    if n % 4 == 3:
+        shot('saving')
+if not saved():
+    fail('no save on the memory card')
+frames(600)
+shot('saved')
+say('saved on the memory card, state', u32(STATE))
+report()
+print('ROUTE SAVE OK')

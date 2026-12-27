@@ -64,7 +64,8 @@ First street, engine f33b5dde, Mac mini M4, 2026-12-27, window hidden, sound to 
 | Sound underruns | 0 | 0 |
 
 - The street shows one new picture every second field, with or without the recorders. Not compared with a real console.
-- The main menu is an interlaced screen (320x510); the street is progressive (320x255). The menu's own rate was not measured.
+- The main menu is an interlaced screen (320x510); the street is progressive (320x255). The engine paces the first at 49.99
+  fields a second and the second at 49.75 (from `game.log`; the speed on the menu was not measured).
 - The first time a map program is visited it is interpreted until the computer has compiled it in the background: in one run with an
   empty cache, 62 million instructions (3 % of all), at full speed. With the cache filled: about 3,000 to 4,000 instructions.
 
