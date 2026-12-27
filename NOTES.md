@@ -6,14 +6,29 @@
 
 - 1 track, no CD audio.
 - Track 1: 634,877,712 bytes, MD5 980eaef02b5d8476964d9d37ffaa01cc, SHA-1 ca67a93e507b999a0040242362162e442f2ba07e, CRC-32 1788aa2e.
-- Serial SLES-01514, volume . Program SLES_015.14: load 0x80010000, entry 0x80012F5C, size 0x14000.
+- Serial SLES-01514. Program SLES_015.14: load 0x80010000, entry 0x80012F5C, size 0x14000.
 
-## Code
+## Study (step 3, read on the disc; a running game has not confirmed it yet)
 
-To be studied: other code files (`tools/study/scan_code.py`), overlays and their load addresses, frame step, pads.
+- **Start program** `SLES_015.14` (84 KB): a loader and the PSY-Q libraries. It is the same, byte for byte, as the one the
+  silent-hill-decomp project studies (SHA-256 f044da13…a2c).
+- **Archive** `SILENT.` (96 MB): 2,280 files, listed by a table of 2,310 entries at offset 0xB8FC of the start program
+  (`python3 -I tools/assets/sh_files.py ISO/*.cue`). Folders: 1ST, ANIM, BG, CHARA, ITEM, MISC, SND, TEST, TIM, VIN to VIN5, XA.
+- **Programs loaded later**, with their addresses written in the start program (`tools/aot_profile.py` checks them):
+  engine `1ST/BODYPROG.BIN` (669 KB) at 0x80025690; 43 map programs per language at 0x800CB370 (`VIN` English, `VIN2` to
+  `VIN5` the other four); item texts at 0x800C8B68; options, save, credits and movie screens at 0x801E2600.
+- **Scrambling:** only the two programs of `1ST/` are XORed on the disc (seed 0, step 0x01309125, multiplier 0x03A452F7).
+  Nothing else is packed. Unscrambled, they match the published checksums, as do 226 of the 238 programs (the other 12 are test maps and two
+  unused files that have none published).
+- **Disc:** one data track, no CD audio. `HILL.` (456 MB, XA) holds the movies, speech and streamed music; the rest of
+  the sound is sequenced (`SND/*.VAB` banks and `*.KDT` scores).
+- **Video:** European program; no read of the BIOS region letter (0xBFC7FF52) anywhere, so OpenBIOS cannot push it to 60 Hz.
+- **Protection:** none of the usual marks of LibCrypt (no write to the debug registers in any program). Proof still to come
+  from the running game: no `GetlocP` command on the route.
+- **Pads:** one player, no multitap. **Saves:** memory card. **Game state:** `g_GameWork` 0x800BBD18, state word
+  0x800BC2AC (7 main menu, 11 in game, 18 options; the function table is at 0x800A9358).
 
-- Overlays known ahead go in `aot/overlays.json` (psxrecomp docs/AOT_SHARDING.md); the build takes it when it is there.
-- When one loads below 0x80024000, the end of the program, `[runtime] overlay_region_floor` in `game.toml` has to be lowered to its address.
+Pictures on the disc: [docs/hd-places.md](docs/hd-places.md).
 
 ## Commands
 

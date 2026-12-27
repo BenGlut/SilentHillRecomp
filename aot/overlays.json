@@ -1,0 +1,133 @@
+{
+ "schema": "psxrecomp AOT methods v1",
+ "game_id": "SLES-01514",
+ "_comment": [
+  "Written by tools/aot_profile.py; do not edit by hand. The programs the game loads after its start program,",
+  "read from its own archive SILENT. at the addresses the start program holds. The maps (VIN*/MAP*.BIN) are not",
+  "listed: see NOTES.md for what was measured."
+ ],
+ "disc_hashes": {
+  "sha256": "b876636202e04bb2eb94004e8d4f524c828bcaa54b15062d80b5af65f93be41d"
+ },
+ "cross_image_call_roots": true,
+ "static_output": "generated/overlays_static.c",
+ "expected_records": 7,
+ "checks": [
+  {
+   "method": "words",
+   "file": "SLES_015.14",
+   "file_offset": "0x800",
+   "base": "0x80010000",
+   "values": {
+    "0x80010000": "0x800cb370",
+    "0x80010004": "0x80025690",
+    "0x80010008": "0x800c8b68",
+    "0x80010874": "0x34a52600",
+    "0x80010a30": "0x34a52600"
+   }
+  }
+ ],
+ "prepared_files": [
+  {
+   "name": "PREPARED/BODYPROG.BIN",
+   "method": "xor_lcg32",
+   "source": {
+    "file": "SILENT.",
+    "file_offset": "0x47800"
+   },
+   "seed": "0x0",
+   "add": "0x01309125",
+   "mul": "0x03A452F7",
+   "consumed": "0xa3500",
+   "source_sha256": "8438dc5b37316c2cfbd68d30b6030690fca815697972f86f96c8928717a7c95d",
+   "size": "0xa3500",
+   "sha256": "6d5934df40a339a1bff5109fb03bf9e7013be5637668fc7fcda3685f1a9d2ebe"
+  },
+  {
+   "name": "PREPARED/B_KONAMI.BIN",
+   "method": "xor_lcg32",
+   "source": {
+    "file": "SILENT.",
+    "file_offset": "0xeb000"
+   },
+   "seed": "0x0",
+   "add": "0x01309125",
+   "mul": "0x03A452F7",
+   "consumed": "0xf00",
+   "source_sha256": "73b63cac1a9ab73d2208832c8be3eeb251637ddd50e61464f8269f55bf04a557",
+   "size": "0xf00",
+   "sha256": "ce92e5b81e30a510300cf5c87f0f39f13496fa87e1c1ebd4cc6ee406d31748a7"
+  }
+ ],
+ "images": [
+  {
+   "method": "fixed_address_extents",
+   "allow_missing": true,
+   "extents": [
+    {
+     "file": "PREPARED/BODYPROG.BIN",
+     "file_offset": "0x0",
+     "base": "0x0",
+     "address": "0x0",
+     "size": "0xa3500",
+     "sha256": "6d5934df40a339a1bff5109fb03bf9e7013be5637668fc7fcda3685f1a9d2ebe",
+     "load_addr": "0x80025690"
+    },
+    {
+     "file": "PREPARED/B_KONAMI.BIN",
+     "file_offset": "0x0",
+     "base": "0x0",
+     "address": "0x0",
+     "size": "0xf00",
+     "sha256": "ce92e5b81e30a510300cf5c87f0f39f13496fa87e1c1ebd4cc6ee406d31748a7",
+     "load_addr": "0x800cb370"
+    },
+    {
+     "file": "SILENT.",
+     "file_offset": "0x4e42800",
+     "base": "0x0",
+     "address": "0x0",
+     "size": "0x5100",
+     "sha256": "320ab35c48f715741230a695ac1bae25f323175ca19f70ace1b836f31bfc8e88",
+     "load_addr": "0x801e2600"
+    },
+    {
+     "file": "SILENT.",
+     "file_offset": "0x4e48000",
+     "base": "0x0",
+     "address": "0x0",
+     "size": "0x5200",
+     "sha256": "4cd4eb190d7cee108b881586235e2f9946bbc52cdbe129c1b4ac68d6c3618c37",
+     "load_addr": "0x801e2600"
+    },
+    {
+     "file": "SILENT.",
+     "file_offset": "0x4e4d800",
+     "base": "0x0",
+     "address": "0x0",
+     "size": "0x3b00",
+     "sha256": "1286425eb33f739ec8125360a4ad49f687d49bfb08c3e34950ab1f8c22a01477",
+     "load_addr": "0x801e2600"
+    },
+    {
+     "file": "SILENT.",
+     "file_offset": "0x4e51800",
+     "base": "0x0",
+     "address": "0x0",
+     "size": "0x12b00",
+     "sha256": "1230762ee4fffa9fc4a9b891e5f9cf315f5f0f6fc6210eb71a345916de95c8fd",
+     "load_addr": "0x801e2600"
+    },
+    {
+     "file": "SILENT.",
+     "file_offset": "0x4ad3800",
+     "base": "0x0",
+     "address": "0x0",
+     "size": "0x1c00",
+     "sha256": "6558626032b1df7e11256abc7e55146a3cc9d5eb8e2be7b524dfc5c51f241ce8",
+     "load_addr": "0x800c8b68"
+    }
+   ]
+  }
+ ]
+}
