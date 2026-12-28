@@ -59,6 +59,10 @@ area = "From power-on to the first save: the foggy street, the alley and the caf
 state = "Played by a script on macOS (Apple Silicon)"
 
 [[status]]
+area = "HD textures"
+state = "Seen by a script from power-on to the first save: 92 in 100 textured draws in HD, 1.2 GB of memory at most in play (Mac mini M4)"
+
+[[status]]
 area = "Memory card"
 state = "Saved at the cafe, quit, started again, loaded with \"Continue\""
 
