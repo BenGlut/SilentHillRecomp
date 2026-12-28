@@ -6,6 +6,7 @@
 #  gate    open the built program, press PLAY, walk from power-on to the save at the cafe and stay until 30 minutes are done at 4x
 #          (soak.py); quit; start again, press PLAY, "Continue" (route_load.py).
 #  start   <label>: PLAY, a new game for two minutes, the clock time of each sound gap (start.py)
+#  close   [n]: open the built program n times (20), the launcher closed by the script at its 120th frame: does a window ever close by itself?
 #  steps   open the built program, press PLAY and run seg.py's steps: player.sh <kit> <folder> steps menu shot:a ... (the folder keeps its cards)
 source "$(dirname "$0")/env.sh"; Z="$1"; K="$2"; L="$W/logs/player"; mkdir -p "$L"; CUE="$W/$(ls ISO/*.cue | head -1)"; : "${SETUP_CLICK:=374,783}"
 # GAME_AUDIO=coreaudio SOUND_MUTED=1: the real sound device, the game's volume set to 0 in the kit's settings.toml (the run stays silent).
@@ -18,11 +19,14 @@ R=""; M=""; trap '[ -n "$M" ] && kill $M 2>/dev/null; [ -n "$R" ] && kill $R 2>/
 export GAME_PORT="${GAME_PORT:-4383}"
 export SHOTS="$W/logs/shots-port-$GAME_PORT"         # its own pictures folder: a run beside this one empties logs/shots
 port() { lsof -nP -iTCP:$GAME_PORT -sTCP:LISTEN >/dev/null 2>&1; }
-game() { # <name> <script> [arguments]: PLAY in the window, the script, then stop the game
-  local n="$1"; shift; port && { echo "port $GAME_PORT is in use"; exit 1; }
+launch() { # <launcher script> <log>: the built program in a hidden window, its pid in R
   [ "$SOUND_MUTED" = 1 ] && "$PY" tools/run/mute.py "$K/build-release/settings.toml"
   ( cd "$K/build-release" && PSX_DEBUG_SERVER=1 PSX_X_INPUT_INJECT_FULL=1 PSX_INTERNAL_RESOLUTION=4x PSX_AA_MODE=off LNG_FORCE_USABLE_BOUNDS=1920x1080 LNG_TEST_HIDDEN=1 PSX_HIDDEN_WINDOW=1 \
-      LNG_SCRIPT="wait:60;shot:$L/$n-launcher.png;play" exec ./Silent_Hill --debug-port $GAME_PORT --disc "$CUE" ) > "$L/$n-game.log" 2>&1 & R=$!
+      LNG_SCRIPT="$1" exec ./Silent_Hill --debug-port $GAME_PORT --disc "$CUE" ) > "$2" 2>&1 & R=$!
+}
+game() { # <name> <script> [arguments]: PLAY in the window, the script, then stop the game
+  local n="$1"; shift; port && { echo "port $GAME_PORT is in use"; exit 1; }
+  launch "wait:60;shot:$L/$n-launcher.png;play" "$L/$n-game.log"
   for _ in $(seq 240); do port && break; kill -0 $R 2>/dev/null || break; sleep 0.5; done
   port || { echo "FAILED: the game did not open"; tail -8 "$L/$n-game.log" | cut -c1-300; exit 1; }
   grep -q '\[dbg\] script' "$L/$n-game.log" || { echo "FAILED: the launcher took no script, PLAY was never pressed"; exit 1; }
@@ -76,6 +80,24 @@ start)   # <label>: a new game for two minutes, the clock time of each sound gap
   BAD=0; game "$n" tools/run/start.py 120
   echo "compiled during the run (time, files):"; find "$K/build-release/cache" -type f -newer "$mark" -exec stat -f '%Sm' -t '%H:%M:%S' {} + 2>/dev/null | sort | uniq -c | awk '{print "  " $2 " " $1}'
   rm -f "$mark"; exit $BAD ;;
+close)
+  K="$(cd "$K" && pwd)"; cd "$W" || exit 1; export SDL_EVENT_LOGGING=1; BAD=0      # SDL writes every event of the window in the log
+  for i in $(seq "${4:-20}"); do
+    [ "$i" -le 3 ] && rm -rf "$K/build-release/cache" "$K/build-release/overlay_captures.json" "$K/build-release/overlay_captures.json.d"
+    rm -f "$L/close-$i.png" "$L/close-$i.system.log"; t="$(date '+%Y-%m-%d %H:%M:%S')"
+    launch "wait:120;shot:$L/close-$i.png;quit" "$L/close-$i.log"; pid=$R
+    for _ in $(seq 120); do kill -0 $R 2>/dev/null || break; sleep 0.5; done
+    if kill -0 $R 2>/dev/null; then kill $R; end="still open after 60 s"; else end="ended"; fi
+    wait $R; c=$?; R=""
+    if [ -f "$L/close-$i.png" ]; then got="reached frame 120"; else
+      got="CLOSED BY ITSELF"; BAD=1
+      /usr/bin/log show --style compact --info --start "$t" --predicate "processID == $pid OR eventMessage CONTAINS \"Silent_Hill\"" > "$L/close-$i.system.log" 2>/dev/null
+    fi
+    echo "launch $i at $t: $got, $end, exit code $c; window events: $(grep -aoE 'SDL_EVENT_(QUIT|TERMINATING|WINDOW_CLOSE_REQUESTED|WINDOW_FOCUS_LOST|WINDOW_DESTROYED)' "$L/close-$i.log" | sort | uniq -c | tr '\n' ' ')"
+    tail -30 "$L/close-$i.log" | cut -c1-300 > "$L/close-$i.tail"; [ "$got" = "reached frame 120" ] || cat "$L/close-$i.tail"
+    rm -f "$L/close-$i.log"
+  done
+  exit $BAD ;;
 steps)
   K="$(cd "$K" && pwd)"; cd "$W" || exit 1; shift 3; rm -rf "$SHOTS"; mkdir -p "$SHOTS"
   BAD=0; game steps tools/run/seg.py "$@"
