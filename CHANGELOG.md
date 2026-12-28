@@ -5,7 +5,7 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 ## 0.2.0 - not released
 
 - Another pressing of the European disc is accepted by the setup when its game program is the same.
-- Engine psxrecomp 63ee6e9c.
+- Engine psxrecomp 042dc5e4.
 - In work, not finished: a switch "HD Textures (from your disc)", off by default (docs/hd-places.md).
 
 ## 0.1.0 (2026-12-28)
