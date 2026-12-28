@@ -17,6 +17,8 @@ out_dir = "disc"
 bin_name = "Silent Hill (Europe) (En,Fr,De,Es,It).bin"
 cue_name = "Silent Hill (Europe) (En,Fr,De,Es,It).cue"
 boot_exe = "SLES_015.14"
+# another pressing of the disc with the same game program is accepted
+known_boot_sha256 = ["f044da1307dfa441439e3970477eee60a9649d92afa0dff699f2c4468b253a2c"]
 known_sizes = [634877712]
 known_md5 = [
   "980eaef02b5d8476964d9d37ffaa01cc",

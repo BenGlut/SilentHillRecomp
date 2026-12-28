@@ -2,6 +2,11 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
+## 0.2.0 - not released
+
+- Another pressing of the European disc is accepted by the setup when its game program is the same.
+- Engine psxrecomp 63ee6e9c.
+
 ## 0.1.0 (2026-12-28)
 
 - First version meant for players. The game is built on your computer from your own disc (Europe (PAL), SLES-01514).
