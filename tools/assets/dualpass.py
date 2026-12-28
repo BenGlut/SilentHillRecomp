@@ -581,7 +581,10 @@ def read_page(job):
         w, h = (a.w + 2 * edge(a)) * 2, (a.h + 2 * edge(a)) * 2
         cut = lambda d, S, c, m: b''.join(d[((y * m + r) * S + x * m) * c:((y * m + r) * S + (x + w) * m) * c] for r in range(h * m))
         big, small = cut(b, W, c, 2), cut(sb, sw, sc, 1)
-        if c == 4: big = b''.join(big[i:i + 3] for i in range(0, len(big), 4))
+        if c == 4:                                                           # a slice for each colour: one object a dot held 300 MB for one large screen
+            o = bytearray(len(big) // 4 * 3)
+            for k in range(3): o[k::3] = big[k::4]
+            big = bytes(o)
         out.append((n, None if damaged([big[k::3] for k in range(3)], w * 2, (w, h, sc, small), 2 * edge(a)) else Kept(a, back(a, after((a, big)))) if a.follow else after((a, big))))
     return out
 

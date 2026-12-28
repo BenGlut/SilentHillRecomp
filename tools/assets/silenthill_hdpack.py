@@ -9,7 +9,8 @@ game's artwork. This tool contains no game data. The two passes are explained in
 Files read by psxrecomp: Hashes.ini + silent-hill-texture-replacements/TTTTTTTT-PPPPPPPP.png, T = CRC-32 of what the game uploads,
 P = CRC-32 of the palette (00000000 for a picture of 16 bits a dot).
 
-Only the palettes that a face of some level takes are made (sh_models.py), and each picture is made smaller on disk once written (shrink.py):
+Of a level's textures, only the palettes that a face takes are made, and with each palette only the parts that its faces cover
+(sh_models.py): the rest of that picture keeps square dots. Each picture is made smaller on disk once written (shrink.py):
 the walls and the decor (BG/) at twice the game's size, everything else at four times.
 
 State on 2026-12-28: seen in the running game from the first street to the cafe, where the pictures made from the disc are found (docs/hd-places.md). The whole disc
@@ -21,6 +22,7 @@ VERSION = 2      # raise it when the pictures change: the launcher then makes th
 HALF = 'BG/*',           # walls and decor: both passes, saved at twice the game's size instead of four times (docs/hd-places.md)
 PASS1 = 'TIM/MP_*', 'TIM/MR_*', 'TIM/TIPS_*'   # town and building maps, loading tips: pass 2 breaks their small figures (docs/hd-places.md)
 PIECE = 256      # the width of the console's texture page: a picture too large for an AI page is cut there, where no face of the game crosses
+MARGIN = 4       # dots made around the faces' places, for a graphics card that reads beside them
 any_of = lambda name, patterns: any(fnmatch.fnmatchcase(name, p) for p in patterns)
 
 
@@ -54,30 +56,73 @@ def texels(mode, image):
     return struct.unpack('<%dH' % (len(image) // 2), image)
 
 
-def cut(width, h, dots, palette, small, arts):
-    """the drawings of one picture with one palette -> {(x, y, w, h): number of the art}. One drawing, unless it is too large for an AI page with
-    its border (dualpass.py, PAGE): then pieces, each seeing the dots beside it so that both passes go on over the joint"""
-    if small or max(width, h) <= d.PAGE // 2 - 2 * d.REACH:
-        arts.append(d.Art(width, h, dots, palette, small=small))
-        return {(0, 0, width, h): len(arts) - 1}
+def boxes(cells, width, h):
+    """the rectangles (x, y, w, h) that hold the squares of sh_models.py, none over another; None when a square lies outside the texture: its
+    places are then not understood, and the whole of it is made"""
+    size = sh_models.CELL
+    if any(x * size >= width or y * size >= h for x, y in cells):
+        return None
+    left, out = set(cells), []
+    while left:                                   # the squares that touch each other, as one rectangle
+        todo = [left.pop()]
+        x0, y0 = x1, y1 = todo[0]
+        while todo:
+            x, y = todo.pop()
+            x0, y0, x1, y1 = min(x0, x), min(y0, y), max(x1, x), max(y1, y)
+            near = [(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1) if (x + i, y + j) in left]
+            left.difference_update(near)
+            todo += near
+        new = [max(x0 * size - MARGIN, 0), max(y0 * size - MARGIN, 0), min((x1 + 1) * size + MARGIN, width), min((y1 + 1) * size + MARGIN, h)]
+        while True:                               # two rectangles that meet become one
+            other = next((b for b in out if b[0] < new[2] and new[0] < b[2] and b[1] < new[3] and new[1] < b[3]), None)
+            if not other:
+                break
+            out.remove(other)
+            new = [min(new[0], other[0]), min(new[1], other[1]), max(new[2], other[2]), max(new[3], other[3])]
+        out.append(new)
+    return sorted((a, b, c - a, e - b) for a, b, c, e in out)
+
+
+def cut(width, h, dots, palette, small, arts, seen, parts=None):
+    """the drawings of one picture with one palette -> {(x, y, w, h): number of the art}. The whole picture, or its parts (see boxes()); what is
+    too large for an AI page with its border (dualpass.py, PAGE) is cut again. A part sees the dots beside it, so that both passes go on over
+    its edge. seen: the drawings made so far, to make none twice"""
     put, clamp = {}, lambda v, n: min(max(v, 0), n - 1)
-    for y in range(0, h, PIECE):
-        for x in range(0, width, PIECE):
-            w, t = min(PIECE, width - x), min(PIECE, h - y)
-            seen = [palette[dots[clamp(r, h) * width + clamp(c, width)]] for r in range(y - d.REACH, y + t + d.REACH) for c in range(x - d.REACH, x + w + d.REACH)]
-            px = b''.join(dots[r * width + x:r * width + x + w] for r in range(y, y + t))
-            put[x, y, w, t] = len(arts)
-            arts.append(d.Art(w, t, px, palette, seen, d.REACH, flat=False))
+    for x0, y0, w0, h0 in parts or [(0, 0, width, h)]:
+        if small or max(w0, h0) <= d.PAGE // 2 - 2 * d.REACH:
+            pieces, joined = [(x0, y0, w0, h0)], False
+        else:
+            pieces = [(x, y, min(PIECE, x0 + w0 - x), min(PIECE, y0 + h0 - y)) for y in range(y0, y0 + h0, PIECE) for x in range(x0, x0 + w0, PIECE)]
+            joined = True
+        for x, y, w, t in pieces:
+            if (w, t) == (width, h):
+                px, beside, more = dots, None, dict(small=small)
+            else:
+                px = b''.join(dots[r * width + x:r * width + x + w] for r in range(y, y + t))
+                beside = tuple(palette[dots[clamp(r, h) * width + clamp(c, width)]]
+                               for r in range(y - d.REACH, y + t + d.REACH) for c in range(x - d.REACH, x + w + d.REACH))
+                more = dict(around=list(beside), m=d.REACH, small=small, flat=not joined)
+            key = w, t, px, palette, beside, small
+            if key not in seen:
+                seen[key] = len(arts)
+                arts.append(d.Art(w, t, px, palette, **more))
+            put[x, y, w, t] = seen[key]
     return put
 
 
 def drawn(data, mode, palettes, rows):
-    """the palettes of a background texture that a face of some level takes (rows: {(column, row)} of 16 colours, from sh_models). All of them
-    when no level file names the texture: what the program draws by itself cannot be known from the level files"""
+    """[(palette, squares)] of a background texture: the palettes that a face of some level takes and the squares its faces cover (rows: what
+    sh_models.used() says of this texture). All of them, with None for the whole, when no level file names the texture: what the program draws by
+    itself cannot be known from the level files"""
     if rows is None:
-        return palettes
+        return [(p, None) for p in palettes]
     wide = struct.unpack_from('<H', data, 16)[0] // (16 if mode == 0 else 256) or 1      # palettes side by side in one row of the table
-    return [p for i, p in enumerate(palettes) if ((i % wide, i // wide) if mode == 0 else (0, i)) in rows]
+    out = []
+    for i, p in enumerate(palettes):
+        key = (i % wide, i // wide) if mode == 0 else (0, i)
+        if key in rows:
+            out.append((p, rows[key]))
+    return out
 
 
 def read(source, only, say):
@@ -88,7 +133,7 @@ def read(source, only, say):
     used = sh_models.used(disc, table)
     entries = [e for e in table if e[1].endswith('.TIM') and not e[1].startswith('TEST/')
                and (not only or any(fnmatch.fnmatchcase(e[1], p) for p in only.split(',')))]
-    arts, sheets, seen = [], {}, {}
+    arts, sheets, seen, wanted = [], {}, {}, {}
     for number, entry in enumerate(entries):
         say(.1 + .02 * number / max(len(entries), 1), 'Reading the disc: ' + entry[1])
         data = sh.read_file(disc, entry)
@@ -105,15 +150,16 @@ def read(source, only, say):
             if (2, None) not in sheet['put']:
                 sheet['put'][2, None] = d.direct(width, h, dots, arts)
             continue
-        if entry[1].startswith('BG/') and mode < 2:
-            palettes = drawn(data, mode, palettes, used.get(entry[1][3:-4]))
-        for palette in palettes:
-            if (mode, palette) in sheet['put'] or not any(palette[i] for i in set(dots)):
+        level = entry[1].startswith('BG/')
+        for palette, cells in drawn(data, mode, palettes, used.get(entry[1][3:-4]) if level else None):
+            if not any(palette[i] for i in set(dots)):
                 continue
-            key = width, h, dots, palette
-            if key not in seen:
-                seen[key] = cut(width, h, dots, palette, any_of(entry[1], PASS1), arts)
-            sheet['put'][mode, palette] = seen[key]
+            # the same dots and palette under two names: the squares of both, and the whole if one of them asks for it
+            want = wanted.setdefault((zlib.crc32(image), mode, palette), [width, h, dots, any_of(entry[1], PASS1), set()])
+            want[4] = None if cells is None or want[4] is None else want[4] | cells
+    for (crc, mode, palette), (width, h, dots, small, cells) in wanted.items():
+        parts = None if cells is None else boxes(cells, width, h)
+        sheets[crc]['put'][mode, palette] = cut(width, h, dots, palette, small, arts, seen, parts)
     return arts, {crc: s for crc, s in sheets.items() if s['put']}
 
 
