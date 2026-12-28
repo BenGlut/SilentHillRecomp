@@ -92,3 +92,20 @@ real sound device. The pack is the pass 1 one of the whole disc (same picture si
 - One picture of 539 ms came in play in one of the two HD runs; at the same place the other HD run had 161 ms and the run without HD 140 ms.
   Its cause was not looked for.
 - Two HD runs are few, and the route covers about ten squares of 40 m of the town.
+
+## The whole disc, both passes (2026-12-28)
+
+Of a level's textures, only the palettes a face takes are made, and with each palette only the parts its faces cover (`tools/assets/sh_models.py`).
+That brings the AI's pages from 5005 to 874. Measured on a Mac mini (M4), as the launcher runs it (commit 2173b3e):
+
+| | |
+|---|---|
+| Time, from the switch to the pack | 1127 s (19 minutes); Real-ESRGAN already there |
+| Of which | pass 1 126 s, the AI 517 s, its pages back into textures 302 s, writing the pictures 157 s |
+| Pictures | 5831, 448 MB on disk |
+| Disk while it is made, at most | 3.0 GB |
+| Memory of the largest process, at most | 7.5 GB (not tried on a computer with 8 GB) |
+
+- Checked without the game: the 362 textures the game drew on the route. Every background one found on the disc is covered by the parts made,
+  251 of them by the whole texture. Not yet seen in the running game with this cut.
+- The estimates above (0.9 GB, 2.1 GB) were for whole textures, before this cut.
