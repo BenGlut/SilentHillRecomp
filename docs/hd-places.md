@@ -11,3 +11,22 @@
 9. No compressed picture was found (only `TEST/*.CMP`, unused). Raw pictures without a header, palettes changed by the program and pictures the
    program draws itself are not excluded: they show only in the running game (count of drawn textures without HD, C29).
 10. Watch: fog, darkness, film grain and dithering are the look of the game; an HD picture is compared with the original before it is called better.
+
+## First sheet: ten pictures through DualPass (2026-12-28)
+
+`tools/assets/silenthill_hdpack.py --only …` made 46 pictures from ten files (33 s with pass 2 on a Mac mini). Each was looked at once, one
+crop of 96 x 96 texels at 4x: original, pass 1, both passes. Nothing was seen in the running game.
+
+| Picture | Both passes against the original |
+|---|---|
+| `TIM/MOTEL` (object, smooth colours) | clearly better |
+| `BG/BG_T101` (shop sign) | letters and frame cleaner; the speckle is smoothed |
+| `CHARA/HERO`, `ITEM/PIPE` | smoother; little to gain on the pipe |
+| `BG/BG_T001` (wall and ground) | the speckle turns into blobs, a flat area gets faint stripes |
+| `TIM/KEYMAP`, `TIM/PAPER1` | cleaner lines; the dithering of the page is gone, small print stays unreadable |
+| `TIM/MP_0TOWN` (town map) | **harmed**: the figures of the scale change (25 reads as 15, 100m is broken) |
+| `TIM/TIPS_E01` (loading tips) | **harmed**: thin strokes of the small text break |
+| `1ST/FONT16` | about the same as pass 1 |
+
+Pass 1 keeps every picture readable and keeps the dithering. So far: pass 1 alone for pictures that carry small text (tips, maps), after the
+whole set has been looked at; both passes for objects and signs; the walls and the ground need a look in the game, under the fog.
