@@ -84,7 +84,7 @@ text = "An early version: a real controller is not tested, and the music's level
 text = "A short gap in the sound can be heard while a place loads for the first time."
 
 [[known_issues]]
-text = "Making the HD textures takes up to 7.5 GB of memory: not tried on a computer with 8 GB."
+text = "Making the HD textures takes about 8 GB of memory: not tried on a computer with 8 GB."
 
 [[known_issues]]
 text = "Windows and Linux kits are built but not played."

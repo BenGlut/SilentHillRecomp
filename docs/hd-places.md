@@ -106,6 +106,9 @@ That brings the AI's pages from 5005 to 874. Measured on a Mac mini (M4), as the
 | Disk while it is made, at most | 3.0 GB |
 | Memory of the largest process, at most | 7.5 GB (not tried on a computer with 8 GB) |
 
+- Stopped while the pictures were being written, as the launcher's Cancel does, then started again: the AI was asked no page a second time
+  (873 of 873 were there), the second run took 611 s, and the pack is the same as the one made without a stop, byte for byte. The stopped run
+  took at most 4.0 GB of disk and 8.3 GB of memory.
 - Checked without the game: the 362 textures the game drew on the route. Every background one found on the disc is covered by the parts made,
   251 of them by the whole texture. Not yet seen in the running game with this cut.
 - The estimates above (0.9 GB, 2.1 GB) were for whole textures, before this cut.
