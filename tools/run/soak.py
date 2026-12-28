@@ -46,7 +46,7 @@ def watch_gaps():
         try:
             now = call('audio_stats').get('out', {}).get('underruns')
             if now != seen:
-                say(f'gap: {now} so far (+{now - seen}), state {u32(STATE)}')
+                say(f"gap at {time.strftime('%Y-%m-%d %H:%M:%S')}: {now} so far (+{now - seen}), state {u32(STATE)}")
                 seen = now
         except (OSError, ValueError, TypeError):
             return                                     # the game is gone
