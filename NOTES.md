@@ -83,6 +83,7 @@ macOS kit unzipped in an empty folder on a Mac mini M4, built by its own setup w
 
 - The setup built the game in 155 to 160 seconds; its one download was already on the machine.
 - The route from power-on to the save at the cafe ran in one piece, then the game was quit, started again and loaded with "Continue".
+- Not compared: the music's level with a console.
 - About 0.3 % of the instructions were interpreted: the code of a new place runs that way until the computer has compiled it.
 - The sound gaps at the start were looked at: the engine's known cause on macOS (a freshly compiled file checked when the game loads it)
   was not it. The engine was then moved to a10dd7b4.

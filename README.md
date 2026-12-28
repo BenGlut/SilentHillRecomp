@@ -47,8 +47,8 @@
 | **Languages** | The disc has English, French, German, Spanish and Italian. Only English was run |
 | **BIOS** | None to find: the free OpenBIOS is built in |
 
-This is an **early version**. A script played it on macOS (Apple Silicon); no person has played it yet, and a real controller
-is not tested. [NOTES.md](NOTES.md) says what was measured. Tell us how far you get:
+This is an **early version**. A script played it on macOS (Apple Silicon); no person has played it yet, a real controller
+is not tested, and the music's level was not compared with a console. [NOTES.md](NOTES.md) says what was measured. Tell us how far you get:
 [open an issue](https://github.com/BenGlut/SilentHillRecomp/issues) with your system and the place in the game.
 
 ## Play in four steps
