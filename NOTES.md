@@ -81,7 +81,21 @@ macOS kit unzipped in an empty folder on a Mac mini M4, built by its own setup w
 | Code the program did not know | 0 | 0 |
 | Sound gaps (sound to a dummy device) | 2, both in the first minute | 18, 17 of them in the first 71 seconds |
 
-- The setup built the game in 155 to 160 seconds; its one download was already on the machine.
+The release engine, a10dd7b4, the same day on another Mac mini M4, alone, with the real sound device at volume 0:
+
+| | Engine a10dd7b4 |
+|---|---|
+| Length | 30.0 minutes from a fresh install: nothing compiled, no memory card |
+| Speed (49.75 is full speed) | 49.75 fields a second after the route, slowest minute 49.74 |
+| Resident memory, at most | 250 MB |
+| Code the program did not know | 0 |
+| Sound gaps | 2: at the loading screen of the new game, and going into the cafe |
+| Two more starts of 2 minutes | first with nothing compiled: 1 gap (loading screen); second: none |
+
+Each of these gaps came with one picture about half a second late, while a place was loading. The route ran from power-on to the save at
+the cafe (the script had to try several ways to the notepad), then quit, start and "Continue".
+
+- The setup built the game in 150 to 160 seconds; its one download was already on the machine.
 - The route from power-on to the save at the cafe ran in one piece, then the game was quit, started again and loaded with "Continue".
 - Not compared: the music's level with a console.
 - About 0.3 % of the instructions were interpreted: the code of a new place runs that way until the computer has compiled it.

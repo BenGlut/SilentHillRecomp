@@ -42,7 +42,9 @@
 | | |
 |---|---|
 | **How far** | From power-on to the first save: the foggy street, the alley and the cafe. The rest of the game is not tested yet |
-| **Speed** | The original speed of the European disc in the first street (Mac mini M4). The game itself draws 25 new pictures a second there |
+| **Speed** | The original speed of the European disc in every one of 30 minutes (49.74 to 49.76 fields a second of 49.75 after the route, Mac mini M4). The game itself draws 25 new pictures a second in the street |
+| **Sound** | 2 short gaps in 30 minutes from a fresh install, each while a place was loading. A second start had none in its first two minutes |
+| **Memory** | 250 MB at most |
 | **Memory card** | Saved at the cafe, quit, started again, loaded with "Continue" |
 | **Languages** | The disc has English, French, German, Spanish and Italian. Only English was run |
 | **BIOS** | None to find: the free OpenBIOS is built in |
