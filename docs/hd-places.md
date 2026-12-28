@@ -53,3 +53,42 @@ draws, then once without HD, once with pass 1 and once with both passes.
 - Switching the pack on or off in a running game (the debug command only) makes the engine forget which textures are loaded: compare separate
   runs. A player chooses before Play.
 - Not looked at: indoor places beyond the cafe, enemies, menus, the maps in the game.
+
+## A smaller pack (2026-12-28)
+
+Asked for: both passes for every picture, and a pack of at most 1.5 GB. Tried in this order on the same 344 pictures of the route:
+
+| Step | Pack of the 344 pictures | Time |
+|---|---|---|
+| Full colour, 4x | 548.5 MB | 168 s with both passes |
+| 1. Palette PNG, at most 256 colours a picture, alpha classes kept, no dithering | 159.1 MB | 189 s more on one core |
+| 2. The same, and streets, walls and roofs (`BG/THR*`, `BG/RS*`) saved at 2x | 85.0 MB (192 pictures at 2x) | |
+| All of `BG/` at 2x, interiors too (not asked, tried) | 66.0 MB | |
+
+3. Only the palettes a face of some level takes are made (`tools/assets/sh_models.py` reads the level models): the whole disc goes from 6269
+   picture and palette pairs (379 million texels) to 5085 distinct ones in `BG/`, plus the rest; identical results are stored once. All 322
+   pictures the route drew and that are on the disc are still made.
+
+- Looked at, 4x full colour against the small version, on sheets and in the game (Mac mini M6): the colours cannot be told apart, and the
+  darkest walls show no bands (mean difference 0.2 to 2.4 on 255). Signs on the street are slightly softer at 2x on a sheet, not in the game.
+- Interiors at 2x were not distinguished from 4x at the cafe, poster included. No other interior was looked at.
+- Five bits a colour would cut about a third more; it shows slight patches on dark walls when the picture is brightened. Not taken.
+- Pass 1 for the whole disc: 5831 pictures, 347.6 MB, 403 s on a Mac mini (M6), pass 1 and the shrinking included.
+- Both passes for the whole disc were **not made yet**. Estimate from the 344 pictures: about 2.1 GB with interiors at 4x, about 0.9 GB with
+  all of `BG/` at 2x (people, objects and documents stay at 4x), about 1.5 GB with interiors at 4x and five bits a colour.
+
+## Long pictures with the whole disc (2026-12-28)
+
+`tools/run/hd_load.py`: the route to the first save (streets included), one second at a time, on a Mac mini (M6) alone on the machine, muted
+real sound device. The pack is the pass 1 one of the whole disc (same picture sizes as with both passes, so the same memory to decode).
+
+| Run | Seconds with a picture over 100 ms or a sound gap | Longest picture | Sound gaps |
+|---|---|---|---|
+| Without HD | 8 | 929 ms (start-up) | 0 |
+| With HD | 5 | 527 ms (start-up) | 0 |
+| With HD, again | 5 | 539 ms (in play, once) | 0 |
+
+- No stall of the size of seconds at a place change, and no sound gap, with or without HD.
+- One picture of 539 ms came in play in one of the two HD runs; at the same place the other HD run had 161 ms and the run without HD 140 ms.
+  Its cause was not looked for.
+- Two HD runs are few, and the route covers about ten squares of 40 m of the town.

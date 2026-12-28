@@ -9,12 +9,18 @@ game's artwork. This tool contains no game data. The two passes are explained in
 Files read by psxrecomp: Hashes.ini + silent-hill-texture-replacements/TTTTTTTT-PPPPPPPP.png, T = CRC-32 of what the game uploads,
 P = CRC-32 of the palette (00000000 for a picture of 16 bits a dot).
 
-State on 2026-12-28: seen in the running game from the first street to the cafe, where the pictures made from the disc are found (docs/hd-places.md). The whole disc in
-both passes is too large to be offered as it is, and nothing beyond the cafe was looked at."""
+Only the palettes that a face of some level takes are made (sh_models.py), and the pictures are then made smaller on disk (shrink.py).
+
+State on 2026-12-28: seen in the running game from the first street to the cafe, where the pictures made from the disc are found (docs/hd-places.md). The whole disc
+was not made yet, and nothing beyond the cafe was looked at."""
 import fnmatch, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import sh_files as sh, dualpass as d
-VERSION = 1      # raise it when the pictures change: the launcher then makes the pack again
+import sh_files as sh, sh_models, shrink, dualpass as d
+VERSION = 2      # raise it when the pictures change: the launcher then makes the pack again
+OUTDOOR = 'BG/THR[0-9BW]*', 'BG/RS*'     # streets, walls, roofs: both passes, saved at twice the game's size instead of four times
+PASS1 = 'TIM/MP_*', 'TIM/MR_*', 'TIM/TIPS_*'   # town and building maps, loading tips: pass 2 breaks their small figures (docs/hd-places.md)
+HALF = set()     # the sheets (CRC-32, as in the pictures' names) that are saved at half size; filled by read()
+any_of = lambda name, patterns: any(fnmatch.fnmatchcase(name, p) for p in patterns)
 
 
 def tim(data):
@@ -47,37 +53,62 @@ def texels(mode, image):
     return struct.unpack('<%dH' % (len(image) // 2), image)
 
 
+def drawn(data, mode, palettes, rows):
+    """the palettes of a background texture that a face of some level takes (rows: {(column, row)} of 16 colours, from sh_models). All of them
+    when no level file names the texture: what the program draws by itself cannot be known from the level files"""
+    if rows is None:
+        return palettes
+    wide = struct.unpack_from('<H', data, 16)[0] // (16 if mode == 0 else 256) or 1      # palettes side by side in one row of the table
+    return [p for i, p in enumerate(palettes) if ((i % wide, i // wide) if mode == 0 else (0, i)) in rows]
+
+
 def read(source, only, say):
     disc = sh.Disc(source)
     if 'SLES_015.14' not in disc.root():
         raise ValueError('this is not Silent Hill (Europe): the disc has no SLES_015.14')
-    entries = [e for e in sh.table(disc) if e[1].endswith('.TIM') and not e[1].startswith('TEST/')
+    table = sh.table(disc)
+    used = sh_models.used(disc, table)
+    entries = [e for e in table if e[1].endswith('.TIM') and not e[1].startswith('TEST/')
                and (not only or any(fnmatch.fnmatchcase(e[1], p) for p in only.split(',')))]
     arts, sheets, seen = [], {}, {}
     for number, entry in enumerate(entries):
         say(.1 + .02 * number / max(len(entries), 1), 'Reading the disc: ' + entry[1])
-        found = tim(sh.read_file(disc, entry))
+        data = sh.read_file(disc, entry)
+        found = tim(data)
         if not found:
             continue
         mode, w, h, image, palettes = found
         sheet = sheets.setdefault(zlib.crc32(image), dict(w=w, h=h, data=image, put={}, file=entry[1]))
+        if any_of(entry[1], OUTDOOR):
+            HALF.add('%08x' % zlib.crc32(image))
         dots = texels(mode, image)
         width = w * (4 >> mode)
         if mode == 2:
             if (2, None) not in sheet['put']:
                 sheet['put'][2, None] = d.direct(width, h, dots, arts)
             continue
+        if entry[1].startswith('BG/') and mode < 2:
+            palettes = drawn(data, mode, palettes, used.get(entry[1][3:-4]))
         for palette in palettes:
             if (mode, palette) in sheet['put'] or not any(palette[i] for i in set(dots)):
                 continue
             key = width, h, dots, palette
             if key not in seen:
                 seen[key] = len(arts)
-                arts.append(d.Art(width, h, dots, palette))
+                arts.append(d.Art(width, h, dots, palette, small=any_of(entry[1], PASS1)))
             sheet['put'][mode, palette] = {(0, 0, width, h): seen[key]}
     return arts, {crc: s for crc, s in sheets.items() if s['put']}
 
 
+def build(tool, a, say, tmp, pool, passes_of=d.build):
+    """dualpass.py makes the pictures in tmp/new; they are made smaller there, before it installs them as the pack"""
+    result = passes_of(tool, a, say, tmp, pool)
+    if result[0]:
+        shrink.folder(os.path.join(tmp, 'new'), lambda name: name[:8] in HALF, pool, say)
+    return result
+
+
 if __name__ == '__main__':
+    d.build = build
     d.run(d.Tool('Silent Hill', 'silenthill_hdpack.py', VERSION, 'silent-hill-texture-replacements', read, __doc__,
                  only=('--only', 'a part of the disc, for a test: patterns with commas, such as TIM/MP_*,BG/*'), few=100))
