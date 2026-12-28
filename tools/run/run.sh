@@ -15,7 +15,16 @@ export PSX_VSYNC=0 PSX_X_INPUT_INJECT_FULL=1 SDL_AUDIO_DRIVER="${GAME_AUDIO:-dum
 export GAME_PORT="${GAME_PORT:-4383}"                      # another port for a run beside others on the same computer
 listening() { lsof -nP -iTCP:$GAME_PORT -sTCP:LISTEN >/dev/null 2>&1; }
 listening && { echo "port $GAME_PORT is in use"; exit 1; }
-CUE="$(ls ISO/*.cue | head -1)"; G=""; trap '[ -n "$G" ] && { kill $G 2>/dev/null; wait $G 2>/dev/null; }' EXIT
+# GAME_HD=<pack folder>: with the option "HD Textures (from your disc)" on, as the launcher sets it, and this pack. Put back at the end.
+MODS="$DIR/mods"; PACK="$MODS/texture-packs/SLES-01514-dualpass"
+options_off() { [ -n "${GAME_HD:-}" ] || return 0; rm -f "$PACK"; mv -f "$MODS/state.toml.before" "$MODS/state.toml"; }
+if [ -n "${GAME_HD:-}" ]; then
+  GAME_HD="$(cd "$GAME_HD" && pwd)"; export GAME_HD; [ -f "$GAME_HD/Hashes.ini" ] && [ ! -e "$PACK" ] || { echo "no pack in $GAME_HD, or one is there already"; exit 1; }
+  mkdir -p "$MODS/texture-packs"; [ -f "$MODS/state.toml" ] || echo 'format_version = 2' > "$MODS/state.toml"; cp "$MODS/state.toml" "$MODS/state.toml.before"
+  ln -s "$GAME_HD" "$PACK"
+  printf '\n[[package]]\nid = "silent-hill.hd-textures"\n\n[[feature]]\npackage_id = "silent-hill.hd-textures"\nid = "hd-textures"\nenabled = true\n' >> "$MODS/state.toml"
+fi
+CUE="$(ls ISO/*.cue | head -1)"; G=""; trap '[ -n "$G" ] && { kill $G 2>/dev/null; wait $G 2>/dev/null; }; options_off' EXIT
 start() {                                   # 0 = the game runs and its debug server listens
   echo "window: $1"
   ( cd "$DIR" && exec ./Silent_Hill --no-launcher "$1" --game game.toml --disc "$W/$CUE" --memcard-dir "$W/saves-test" --debug-port $GAME_PORT ${GAME_ARGS:-} ) > logs/game.log 2>&1 &

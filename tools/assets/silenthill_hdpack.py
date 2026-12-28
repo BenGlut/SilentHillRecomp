@@ -9,8 +9,8 @@ game's artwork. This tool contains no game data. The two passes are explained in
 Files read by psxrecomp: Hashes.ini + silent-hill-texture-replacements/TTTTTTTT-PPPPPPPP.png, T = CRC-32 of what the game uploads,
 P = CRC-32 of the palette (00000000 for a picture of 16 bits a dot).
 
-State on 2026-12-28: the pictures are read from the disc, ten files tried (docs/hd-places.md). Not yet seen in a running game: whether the game uploads each picture whole, and
-which palette it takes when a picture has several. Both are counted in the running game before any release (the family's rule)."""
+State on 2026-12-28: seen in the running game from the first street to the cafe, where the pictures made from the disc are found (docs/hd-places.md). The whole disc in
+both passes is too large to be offered as it is, and nothing beyond the cafe was looked at."""
 import fnmatch, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sh_files as sh, dualpass as d
@@ -60,7 +60,7 @@ def read(source, only, say):
         if not found:
             continue
         mode, w, h, image, palettes = found
-        sheet = sheets.setdefault(zlib.crc32(image), dict(w=w, h=h, data=image, put={}))
+        sheet = sheets.setdefault(zlib.crc32(image), dict(w=w, h=h, data=image, put={}, file=entry[1]))
         dots = texels(mode, image)
         width = w * (4 >> mode)
         if mode == 2:

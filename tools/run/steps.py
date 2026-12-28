@@ -8,9 +8,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dbg
 from dbg import call, frames, picture
 W = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-OUT = os.environ.get('SHOTS') or f'{W}/logs/shots'; os.makedirs(OUT, exist_ok=True)
+OUT = os.path.abspath(os.environ.get('SHOTS') or f'{W}/logs/shots'); os.makedirs(OUT, exist_ok=True)
 BIT = dict(SELECT=0, START=3, UP=4, RIGHT=5, DOWN=6, LEFT=7, L2=8, R2=9, L1=10, R1=11, TRIANGLE=12, CIRCLE=13, CROSS=14, SQUARE=15)
 NONE = 0xFFFF; T0 = time.time(); _n = 0
+if os.environ.get('HD_DUMP'): print('dump of the textures drawn:', call('hd_textures', dump=1).get('dump'), flush=True)
 
 def ram(a, n):
     for _ in range(20):
@@ -28,9 +29,24 @@ def shot(name):
     if os.path.exists(p): os.remove(p)
     picture(p); end = time.time() + 5                                                    # the game writes it with its next picture
     while time.time() < end:
-        if os.path.exists(p) and open(p, 'rb').read()[-8:-4] == b'IEND': return p
+        if os.path.exists(p) and open(p, 'rb').read()[-8:-4] == b'IEND':
+            if os.environ.get('HD_SHOTS') and name in os.environ.get('HD_PLACES', '').split(','): hd_picture(name, os.environ['HD_SHOTS'])
+            return p
         time.sleep(0.02)
     sys.exit(f'FAILED: no picture {p}')
+def hd_picture(name, label):
+    """The same place at the internal resolution (IR=4x), for a sheet that compares runs without and with HD textures. Switching a pack in a
+    running game loses what the engine knows of the textures already loaded, so each way of showing them is its own run."""
+    for _ in range(60):
+        r = call('screenshot_hires', path=f'{OUT}/hd-{name}-{label}.png')
+        if r.get('ok'): break
+        if '24bpp' not in r.get('error', ''): sys.exit(f'FAILED: no picture: {r}')
+        frames(30)                                                # a film is playing: wait for the game's own pictures
+    else: say(f'  HD at {name}: a film all along, no picture'); return
+    for later in range(1, 1 + int(os.environ.get('HD_LATER', 0))):     # more pictures, a second or so apart: a fade, or a picture that stays wrong?
+        frames(60); call('screenshot_hires', path=f'{OUT}/hd-{name}-{label}-later{later}.png')
+    c = call('hd_textures'); say(f'  HD at {name} {label}:', {k: c.get(k) for k in ('replacements', 'draw_queries', 'matched_draws', 'applied_draws')})
+
 def fail(why):
     try: shot('failed'); print(call('dispatch_stats'))
     except (OSError, ValueError, SystemExit) as e: print('no answer from the game:', e)

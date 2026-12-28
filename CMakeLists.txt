@@ -45,6 +45,12 @@ psxrecomp_add_game_runtime(psx-runtime
     CODEGEN_SETUP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/codegen_setup.c"
 )
 
+# HD textures made from the player's disc (silent-hill.hd-textures): it runs tools/assets/silenthill_hdpack.py with the Python that builds the game.
+find_package(Python3 COMPONENTS Interpreter)
+target_sources(psx-runtime PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/silenthill_hd_textures.cpp")
+set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/silenthill_hd_textures.cpp" PROPERTIES
+    COMPILE_DEFINITIONS "SH_PYTHON=\"${Python3_EXECUTABLE}\";SH_SOURCE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}\"")
+
 foreach(_cfg game.toml game_options.toml)
     add_custom_command(TARGET psx-runtime POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different

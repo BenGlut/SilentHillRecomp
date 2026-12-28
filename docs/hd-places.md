@@ -30,3 +30,26 @@ crop of 96 x 96 texels at 4x: original, pass 1, both passes. Nothing was seen in
 
 Pass 1 keeps every picture readable and keeps the dithering. So far: pass 1 alone for pictures that carry small text (tips, maps), after the
 whole set has been looked at; both passes for objects and signs; the walls and the ground need a look in the game, under the fog.
+
+## First look in the game (2026-12-28)
+
+`tools/run/hd_sheet.sh` on a Mac mini (M6), engine 63ee6e9c: the unbroken route from power-on to the first save, run once to note what the game
+draws, then once without HD, once with pass 1 and once with both passes.
+
+| Measured | |
+|---|---|
+| Pictures the game drew on the route (sheet and colour table) | 362, of which 322 found on the disc, in 38 files; 40 not found |
+| Pack for those 38 files | 344 pictures: pass 1 37.6 MB; both passes 548.5 MB, made in 168 s |
+| Draws replaced with the switch on | 88 to 92 in 100 |
+| Route with each pack | to the save, no failure |
+
+- The game loads a picture whole, so the pictures made from the disc are found while it plays.
+- The fog and the fine grain of the screen are the same in the three runs: the game draws them, they are not in the textures.
+- With both passes the counter of the cafe and the poster behind it are clearly cleaner, and the mottled grain of the counter is smoothed away.
+  On the street, the walls and the roofs the difference is very small.
+- **Not yet right for a release:** the whole disc is about 400 million texels of pictures against 20 million here. At the same rate that is about
+  0.7 GB in pass 1 and 10 GB in both passes, and near an hour of pass 2 on this computer (estimates, not measured). The town map and the loading
+  tips are harmed by pass 2 (first sheet) and must keep pass 1.
+- Switching the pack on or off in a running game (the debug command only) makes the engine forget which textures are loaded: compare separate
+  runs. A player chooses before Play.
+- Not looked at: indoor places beyond the cafe, enemies, menus, the maps in the game.
