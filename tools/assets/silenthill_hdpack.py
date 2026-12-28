@@ -20,6 +20,7 @@ import sh_files as sh, sh_models, shrink, dualpass as d
 VERSION = 2      # raise it when the pictures change: the launcher then makes the pack again
 HALF = 'BG/*',           # walls and decor: both passes, saved at twice the game's size instead of four times (docs/hd-places.md)
 PASS1 = 'TIM/MP_*', 'TIM/MR_*', 'TIM/TIPS_*'   # town and building maps, loading tips: pass 2 breaks their small figures (docs/hd-places.md)
+PIECE = 256      # the width of the console's texture page: a picture too large for an AI page is cut there, where no face of the game crosses
 any_of = lambda name, patterns: any(fnmatch.fnmatchcase(name, p) for p in patterns)
 
 
@@ -51,6 +52,23 @@ def texels(mode, image):
     if mode == 1:
         return image
     return struct.unpack('<%dH' % (len(image) // 2), image)
+
+
+def cut(width, h, dots, palette, small, arts):
+    """the drawings of one picture with one palette -> {(x, y, w, h): number of the art}. One drawing, unless it is too large for an AI page with
+    its border (dualpass.py, PAGE): then pieces, each seeing the dots beside it so that both passes go on over the joint"""
+    if small or max(width, h) <= d.PAGE // 2 - 2 * d.REACH:
+        arts.append(d.Art(width, h, dots, palette, small=small))
+        return {(0, 0, width, h): len(arts) - 1}
+    put, clamp = {}, lambda v, n: min(max(v, 0), n - 1)
+    for y in range(0, h, PIECE):
+        for x in range(0, width, PIECE):
+            w, t = min(PIECE, width - x), min(PIECE, h - y)
+            seen = [palette[dots[clamp(r, h) * width + clamp(c, width)]] for r in range(y - d.REACH, y + t + d.REACH) for c in range(x - d.REACH, x + w + d.REACH)]
+            px = b''.join(dots[r * width + x:r * width + x + w] for r in range(y, y + t))
+            put[x, y, w, t] = len(arts)
+            arts.append(d.Art(w, t, px, palette, seen, d.REACH, flat=False))
+    return put
 
 
 def drawn(data, mode, palettes, rows):
@@ -94,9 +112,8 @@ def read(source, only, say):
                 continue
             key = width, h, dots, palette
             if key not in seen:
-                seen[key] = len(arts)
-                arts.append(d.Art(width, h, dots, palette, small=any_of(entry[1], PASS1)))
-            sheet['put'][mode, palette] = {(0, 0, width, h): seen[key]}
+                seen[key] = cut(width, h, dots, palette, any_of(entry[1], PASS1), arts)
+            sheet['put'][mode, palette] = seen[key]
     return arts, {crc: s for crc, s in sheets.items() if s['put']}
 
 
