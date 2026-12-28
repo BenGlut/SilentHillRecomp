@@ -2,11 +2,15 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
-## 0.2.0 - not released
+## 0.2.0 (2026-12-28)
 
+- New switch in the launcher, "HD Textures (from your disc)", off by default: the textures are made on your computer from your own disc,
+  4 times larger (walls and streets 2 times), OpenGL only. About 19 minutes on a Mac mini M4, 0.45 GB of disk when done, up to 4 GB of disk and
+  8 GB of memory while it is made. On a script's way from power-on to the first save, 92 in 100 textured draws are in HD and the game keeps at
+  most 1.2 GB in memory. Preparation that was stopped goes on where it was.
 - Another pressing of the European disc is accepted by the setup when its game program is the same.
 - Engine psxrecomp 042dc5e4.
-- In work, not finished: a switch "HD Textures (from your disc)", off by default (docs/hd-places.md).
+- Known, as in 0.1.0: a short gap in the sound can happen while a place loads.
 
 ## 0.1.0 (2026-12-28)
 

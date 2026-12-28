@@ -13,8 +13,8 @@ Of a level's textures, only the palettes that a face takes are made, and with ea
 (sh_models.py): the rest of that picture keeps square dots. Each picture is made smaller on disk once written (shrink.py):
 the walls and the decor (BG/) at twice the game's size, everything else at four times.
 
-State on 2026-12-28: seen in the running game from the first street to the cafe, where the pictures made from the disc are found (docs/hd-places.md). The whole disc
-was not made yet, and nothing beyond the cafe was looked at."""
+State on 2026-12-28: the whole disc is made, both passes; counted in the running game from power-on to the first save (docs/hd-coverage.json).
+Nothing beyond the cafe was looked at."""
 import fnmatch, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sh_files as sh, sh_models, shrink, dualpass as d

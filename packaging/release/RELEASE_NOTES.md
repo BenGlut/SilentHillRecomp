@@ -1,13 +1,16 @@
-First version. The game is built on your computer from your own disc image (Europe (PAL), SLES-01514). No game data is included.
+New: HD textures, made on your computer from your own disc. The game is still built from your own disc image (Europe (PAL), SLES-01514).
+No game data is included.
 
 **A horror game for adults.**
 
-- Run by a script on macOS (Apple Silicon), in English: from power-on to the first save at the cafe, saved on the memory card,
-  quit, started again and loaded.
-- Over 30 minutes on a Mac mini M4: the original speed (49.75 fields a second), at most 250 MB of memory.
-- Sound: 2 short gaps in those 30 minutes, each while a place was loading; a second start had none in its first two minutes.
-- No person has played it yet. Windows and Linux are built and checked automatically, not played.
-- Past the cafe nothing is tested, and the music's level was not compared with a console.
-- Nothing is recorded unless you ask: "Playable Replays" is off.
+- **HD textures**: turn on "HD Textures (from your disc)" in the launcher (off by default, OpenGL only). Making them takes about 19 minutes on a
+  Mac mini M4, 0.45 GB of disk when done, and up to 4 GB of disk and 8 GB of memory while it is made: not tried on a computer with 8 GB.
+- Counted on macOS by a script from power-on to the first save: 92 in 100 textured draws in HD (some walls and floors are not), at most 1.2 GB
+  of memory. Without HD: at most 250 MB (measured over 30 minutes with 0.1.0).
+- Another pressing of the European disc is accepted when its game program is the same.
+- Updating from 0.1.0: unzip over your folder, open Silent_Hill and click "Generate & rebuild".
+- Sound: short gaps can happen while a place is loading, as in 0.1.0 (2 in 30 minutes there). Not measured again over 30 minutes.
+- No person has played it yet. Windows and Linux are built and checked automatically, not played. HD textures were run on macOS only.
+- Past the cafe nothing is tested.
 
 Unzip into a new folder, open Silent_Hill and follow the setup window. Details: README.md.

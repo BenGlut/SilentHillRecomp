@@ -1,0 +1,77 @@
+{
+ "version": "0.2.0",
+ "where": "macOS (Apple Silicon, Mac mini M4), OpenGL 4x, engine psxrecomp 042dc5e4, pack made there from the disc with both passes; a script from power-on to the first save (tools/run/hd_count.py). English only: the other languages of the disc were not run",
+ "counter": "applied_draws",
+ "scenes": {
+  "menu": [
+   3260,
+   4308
+  ],
+  "ingame": [
+   119561,
+   121166
+  ],
+  "street": [
+   535989,
+   607599
+  ],
+  "after-the-chase": [
+   774398,
+   835285
+  ],
+  "way": [
+   9255524,
+   10047415
+  ],
+  "alley": [
+   1029389,
+   1144036
+  ],
+  "dark-alley": [
+   1238300,
+   1403329
+  ],
+  "end-of-the-alley": [
+   21818,
+   26918
+  ],
+  "cafe": [
+   76802,
+   94055
+  ],
+  "notepad": [
+   698824,
+   723997
+  ],
+  "saved": [
+   228096,
+   229790
+  ],
+  "inventory": [
+   27560,
+   27984
+  ],
+  "map": [
+   69853,
+   70309
+  ]
+ },
+ "files": {
+  "looked_at": 2310,
+  "with_pictures": 1044,
+  "read_by_the_tool": 1027
+ },
+ "left_out": [
+  "most of the 8 in 100 draws without HD: walls and floors that the game loads again as one block of video memory 160x240 words large. Their dots are in BG/*.TIM, which the pack holds, but the engine cannot tell which pictures a block of that size holds",
+  "pictures drawn with a palette that the game changes itself (TIM/TITLE_E, small pieces of TIM/BG_ETC): the pack cannot hold a palette that is not on the disc",
+  "1ST/BODYPROG.BIN: one 16x16 picture inside the program is not read",
+  "TEST/: 16 pictures and 5 compressed files that the game does not use",
+  "films (30 XA files of the file table): video, not textures"
+ ],
+ "passes": {
+  "both": 5737,
+  "first_only": 94,
+  "original": 0,
+  "why": "town and building maps and loading tips (TIM/MP_*, MR_*, TIPS_*): the second pass breaks their small figures, seen on a sheet (docs/hd-places.md)"
+ }
+}

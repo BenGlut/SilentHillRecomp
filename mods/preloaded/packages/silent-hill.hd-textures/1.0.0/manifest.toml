@@ -25,7 +25,7 @@ status_file = "mods/texture-packs/SLES-01514-dualpass/status.txt"
 feature = "hd-textures"
 id = "ai"
 label = "Pass 2: AI (downloads Real-ESRGAN once, about 50 MB)"
-description = "Best result; needs a graphics card with Vulkan or Metal. Off, or when it cannot run: pass 1 only, a few minutes and about 1 GB (estimates), nothing to download."
+description = "Best result; needs a graphics card with Vulkan or Metal. Off, or when it cannot run: pass 1 only, a few minutes and under 0.5 GB of disk when done, nothing to download."
 type = "boolean"
 default = "true"
 

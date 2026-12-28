@@ -110,5 +110,9 @@ That brings the AI's pages from 5005 to 874. Measured on a Mac mini (M4), as the
   (873 of 873 were there), the second run took 611 s, and the pack is the same as the one made without a stop, byte for byte. The stopped run
   took at most 4.0 GB of disk and 8.3 GB of memory.
 - Checked without the game: the 362 textures the game drew on the route. Every background one found on the disc is covered by the parts made,
-  251 of them by the whole texture. Not yet seen in the running game with this cut.
+  251 of them by the whole texture.
+- Counted in the running game (engine 042dc5e4, macOS, Mac mini M4, `tools/run/hd_count.py`, counts in [hd-coverage.json](hd-coverage.json)):
+  from power-on to the first save, 92 in 100 textured draws are in HD (from 76 in the menu to 99 in the map and the save screens), 1.2 GB of
+  memory at most. Most of the rest are walls and floors that the game loads again as one block of 160x240 words: their dots are in `BG/`, the
+  engine cannot name the block.
 - The estimates above (0.9 GB, 2.1 GB) were for whole textures, before this cut.

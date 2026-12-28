@@ -45,7 +45,7 @@
 | **Speed** | The original speed of the European disc in every one of 30 minutes (49.74 to 49.76 fields a second of 49.75 after the route, Mac mini M4). The game itself draws 25 new pictures a second in the street |
 | **Sound** | 2 short gaps in 30 minutes from a fresh install, each while a place was loading. A second start had none in its first two minutes |
 | **Memory** | 250 MB at most without HD textures; 1.2 GB with them, on the route to the first save |
-| **HD textures** | A switch in the launcher, off by default, that makes them from your own disc: about 19 minutes on a Mac mini M4, 0.45 GB of disk when done, and up to 4 GB of disk and 8 GB of memory while it is made. The fog and the grain stay as they are |
+| **HD textures** | A switch in the launcher, off by default, that makes them from your own disc: about 19 minutes on a Mac mini M4, 0.45 GB of disk when done, and up to 4 GB of disk and 8 GB of memory while it is made. On the way from power-on to the first save, 92 in 100 textured draws are in HD. The fog and the grain stay as they are |
 | **Memory card** | Saved at the cafe, quit, started again, loaded with "Continue" |
 | **Languages** | The disc has English, French, German, Spanish and Italian. Only English was run |
 | **BIOS** | None to find: the free OpenBIOS is built in |
