@@ -9,7 +9,8 @@ game's artwork. This tool contains no game data. The two passes are explained in
 Files read by psxrecomp: Hashes.ini + silent-hill-texture-replacements/TTTTTTTT-PPPPPPPP.png, T = CRC-32 of what the game uploads,
 P = CRC-32 of the palette (00000000 for a picture of 16 bits a dot).
 
-Only the palettes that a face of some level takes are made (sh_models.py), and the pictures are then made smaller on disk (shrink.py).
+Only the palettes that a face of some level takes are made (sh_models.py), and each picture is made smaller on disk once written (shrink.py):
+the walls and the decor (BG/) at twice the game's size, everything else at four times.
 
 State on 2026-12-28: seen in the running game from the first street to the cafe, where the pictures made from the disc are found (docs/hd-places.md). The whole disc
 was not made yet, and nothing beyond the cafe was looked at."""
@@ -17,9 +18,8 @@ import fnmatch, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sh_files as sh, sh_models, shrink, dualpass as d
 VERSION = 2      # raise it when the pictures change: the launcher then makes the pack again
-OUTDOOR = 'BG/THR[0-9BW]*', 'BG/RS*'     # streets, walls, roofs: both passes, saved at twice the game's size instead of four times
+HALF = 'BG/*',           # walls and decor: both passes, saved at twice the game's size instead of four times (docs/hd-places.md)
 PASS1 = 'TIM/MP_*', 'TIM/MR_*', 'TIM/TIPS_*'   # town and building maps, loading tips: pass 2 breaks their small figures (docs/hd-places.md)
-HALF = set()     # the sheets (CRC-32, as in the pictures' names) that are saved at half size; filled by read()
 any_of = lambda name, patterns: any(fnmatch.fnmatchcase(name, p) for p in patterns)
 
 
@@ -78,9 +78,9 @@ def read(source, only, say):
         if not found:
             continue
         mode, w, h, image, palettes = found
-        sheet = sheets.setdefault(zlib.crc32(image), dict(w=w, h=h, data=image, put={}, file=entry[1]))
-        if any_of(entry[1], OUTDOOR):
-            HALF.add('%08x' % zlib.crc32(image))
+        sheet = sheets.setdefault(zlib.crc32(image), dict(w=w, h=h, data=image, put={}, file=entry[1], finish=shrink.halved))
+        if not any_of(entry[1], HALF):
+            sheet['finish'] = shrink.full       # the same dots in a picture kept at four times: that wins
         dots = texels(mode, image)
         width = w * (4 >> mode)
         if mode == 2:
@@ -101,10 +101,10 @@ def read(source, only, say):
 
 
 def build(tool, a, say, tmp, pool, passes_of=d.build):
-    """dualpass.py makes the pictures in tmp/new; they are made smaller there, before it installs them as the pack"""
+    """dualpass.py makes the pictures in tmp/new; identical ones are kept once, before it installs them as the pack"""
     result = passes_of(tool, a, say, tmp, pool)
     if result[0]:
-        shrink.folder(os.path.join(tmp, 'new'), lambda name: name[:8] in HALF, pool, say)
+        shrink.same(os.path.join(tmp, 'new'))
     return result
 
 

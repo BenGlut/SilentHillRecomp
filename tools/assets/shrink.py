@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""shrink.py: make the pictures of an HD pack smaller on disk. Python 3, standard library only. Contains no game data.
-
-  shrink.py <pack dir> <out dir> --disc <disc.cue> [--full]      (a test; the pack tool calls folder() by itself)
+"""shrink.py: make the pictures of an HD pack smaller on disk. Python 3, standard library only. Contains no game data. The pack tool gives
+full() or halved() to dualpass.py for each sheet, which runs it on every picture as soon as it is written, and calls same() at the end.
 
 Each picture is written as a PNG with a palette of 256 colours chosen from the picture itself; the three kinds of dot the engine knows (not drawn,
-half, drawn) stay exactly as they were, and nothing is dithered. The streets, walls and roofs seen outdoors are saved at half the size on each
-side (2 times the game's instead of 4), each dot the mean of four: the list is silenthill_hdpack.HALF."""
-import collections, hashlib, os, shutil, struct, sys, time, zlib
+half, drawn) stay exactly as they were, and nothing is dithered. halved() also saves it at half the size on each side (2 times the game's instead
+of 4), each dot the mean of four: for the walls and the decor (docs/hd-places.md)."""
+import collections, hashlib, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dualpass as d
 
@@ -130,28 +129,30 @@ def save(path, w, h, rgba):
                 + (chunk(b'tRNS', alphas) if alphas else b'') + chunk(b'IDAT', zlib.compress(lines, 9)) + chunk(b'IEND', b''))
 
 
-def one(job):
-    """rewrite one picture -> (path, hash of the new file)"""
-    path, halve = job
+def rewrite(path, halve):
     w, h, c, data = d.read_png(path)
     if c == 3:
         data = b''.join(data[i:i + 3] + b'\xff' for i in range(0, len(data), 3))
     if halve:
         w, h, data = half(w, h, data)
     save(path, w, h, data)
-    with open(path, 'rb') as f:
-        return path, hashlib.sha256(f.read()).digest()
 
 
-def folder(images, halved, pool=None, say=None):
-    """every picture of `images`, in place. halved(name) -> saved at half size. Files that come out the same are kept once on disk (hard
-    links, where the drive has them). -> (number of pictures, number that are a link to another)"""
-    jobs = [(os.path.join(images, n), halved(n)) for n in sorted(os.listdir(images)) if n.endswith('.png')]
+def full(path):
+    rewrite(path, False)
+
+
+def halved(path):
+    rewrite(path, True)
+
+
+def same(images):
+    """files of the same content are kept once on disk (hard links, where the drive has them) -> number of pictures that are a link to another"""
     seen, links = {}, 0
-    for n, (path, digest) in enumerate(pool.imap(one, jobs, 4) if pool else map(one, jobs)):
-        if say and n % 32 == 0:
-            say(.98, 'Making the pictures smaller: %d of %d' % (n, len(jobs)))
-        first = seen.setdefault(digest, path)
+    for n in sorted(os.listdir(images)):
+        path = os.path.join(images, n)
+        with open(path, 'rb') as f:
+            first = seen.setdefault(hashlib.sha256(f.read()).digest(), path)
         if first != path:
             try:
                 os.link(first, path + '.link')
@@ -159,29 +160,4 @@ def folder(images, halved, pool=None, say=None):
                 links += 1
             except OSError:
                 pass
-    return len(jobs), links
-
-
-def main():
-    """the test of the whole step on a pack that was already made"""
-    import argparse, multiprocessing, silenthill_hdpack as tool
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('pack'); p.add_argument('out'); p.add_argument('--disc', required=True); p.add_argument('--only', help='the disc files of the pack, commas between (faster)')
-    p.add_argument('--full', action='store_true', help='keep every picture at its size'); p.add_argument('--jobs', type=int, default=2)
-    a = p.parse_args()
-    _, sheets = tool.read(a.disc, a.only, lambda *x: None)
-    images = 'silent-hill-texture-replacements'
-    if os.path.exists(a.out):
-        shutil.rmtree(a.out)
-    shutil.copytree(a.pack, a.out, ignore=shutil.ignore_patterns('dumps', 'tools'))
-    size = lambda: sum(os.path.getsize(e.path) for e in os.scandir(os.path.join(a.out, images)))
-    before, t = size(), time.time()
-    halved = (lambda n: False) if a.full else (lambda n: n[:8] in tool.HALF)
-    with multiprocessing.Pool(a.jobs) as pool:
-        n, links = folder(os.path.join(a.out, images), halved, pool)
-    small = sum(halved(x) for x in os.listdir(os.path.join(a.out, images)))
-    print(f'{n} pictures, {small} at half size, {links} kept as links: {before / 1e6:.1f} MB -> {size() / 1e6:.1f} MB (counting every link) in {time.time() - t:.0f} s')
-
-
-if __name__ == '__main__':
-    main()
+    return links
