@@ -27,9 +27,9 @@ windows = []
 linux = ["cmake", "ninja", "python3 (3.11 or newer)", "gcc/g++ or clang"]
 
 [build]
-time = ""
+time = "about 3 minutes, the download not counted"
 memory = ""
-measured_on = ""
+measured_on = "Apple M4 (Mac mini), macOS"
 
 [systems]
 macos = "played by a script (Apple M4), from power-on to the first save and back after a restart; not played by a person"

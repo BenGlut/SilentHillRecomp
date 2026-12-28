@@ -69,6 +69,32 @@ First street, engine f33b5dde, Mac mini M4, 2026-12-27, window hidden, sound to 
 - The first time a map program is visited it is interpreted until the computer has compiled it in the background: in one run with an
   empty cache, 62 million instructions (3 % of all), at full speed. With the cache filled: about 3,000 to 4,000 instructions.
 
+### The kit, as a new player
+
+macOS kit unzipped in an empty folder on a Mac mini M4, built by its own setup window, played by a script (2026-12-27 and 28).
+
+| | Engine 95c5969d, alone on the machine | Engine 95c5969d, other jobs running |
+|---|---|---|
+| Length | 30.1 minutes, from power-on | 30.0 minutes, from power-on |
+| Speed (49.75 is full speed) | 49.74 fields a second | 49.62 fields a second |
+| Resident memory, at most | 247 MB | 241 MB |
+| Code the program did not know | 0 | 0 |
+| Sound gaps (sound to a dummy device) | 2, both in the first minute | 18, 17 of them in the first 71 seconds |
+
+- The setup built the game in 155 to 160 seconds; its one download was already on the machine.
+- The route from power-on to the save at the cafe ran in one piece, then the game was quit, started again and loaded with "Continue".
+- About 0.3 % of the instructions were interpreted: the code of a new place runs that way until the computer has compiled it.
+- The sound gaps at the start were looked at: the engine's known cause on macOS (a freshly compiled file checked when the game loads it)
+  was not it. The engine was then moved to a10dd7b4.
+
+## The words on screen
+
+Main menu, options, pause, inventory, the message about the missing map, the save screens and the subtitles were seen in the running
+game, and their sentences found on the disc: nothing was missing. Not compared with a console or an emulator.
+
+- With one item, the inventory's ring shows an empty place to the right of it. Not compared with a console.
+- The portrait of the status box has a dark band that moves. The software renderer draws it too: it is the game's own picture.
+
 ## Commands
 
 Heavy jobs go one at a time through `tools/heavy_lock.sh`. Debug port 4383. The disc is read from `ISO/`, which git ignores.
