@@ -50,6 +50,12 @@ were made with `on`, `fine` and `off` (Mac mini M4, 4x, HD textures on): `fine` 
 `off` (true colour) shows the most detail and no bands; the snow and the HD draw count are the same in the three. A player who wants the
 console's look picks Display > Dithering in the game's menu.
 
+## The colours of the HD pictures
+
+The pack keeps at most 256 colours a picture. Each of its 5831 pictures (0.2.0's pack, 29 December 2026) was compared with the original from
+the disc (`colours_kept.py` of the Resident Evil 2 project): in the ten that differ most in hue, looked at side by side, no coloured thing
+loses its colour (red, yellow, blue and cyan stay). The reduction is unchanged.
+
 ## Build mode: no diagnostic recorders in the player's program
 
 `CMakeLists.txt` asks for `PSX_BUILD_MODE=release` when nothing else was asked: the engine's diagnostic recorders are left out. A
