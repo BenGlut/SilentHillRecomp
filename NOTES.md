@@ -56,6 +56,10 @@ The pack keeps at most 256 colours a picture. Each of its 5831 pictures (0.2.0's
 the disc (`colours_kept.py` of the Resident Evil 2 project): in the ten that differ most in hue, looked at side by side, no coloured thing
 loses its colour (red, yellow, blue and cyan stay). The reduction is unchanged.
 
+`TIM/BG_ETC.TIM` (flakes and other small things) keeps palettes of its own inside the picture, beside the eleven of its table: rows 96 to
+111, two of 16 colours a row. The falling snow uses them. Since 0.3.0 the pack holds those 32 palettes too; before, the snow was most of the
+textured draws left without HD (not the walls, as `docs/hd-coverage.json` of 0.2.0 says).
+
 ## Build mode: no diagnostic recorders in the player's program
 
 `CMakeLists.txt` asks for `PSX_BUILD_MODE=release` when nothing else was asked: the engine's diagnostic recorders are left out. A

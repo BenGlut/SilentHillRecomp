@@ -2,7 +2,7 @@
 
 Written by a script before each commit (format 2); do not edit. A better line here = a better first sentence in the file.
 
-Version 0.2.0. psxrecomp 042dc5e4ea; recomp-ui c40e9d59d1
+Version 0.3.0. psxrecomp 042dc5e4ea; recomp-ui c40e9d59d1
 
 ## Editions of the disc: one program each
 | serial | disc | DISC | configuration | load | entry | code size | known functions | generated in | md5 of track 1 |
@@ -83,6 +83,7 @@ Version 0.2.0. psxrecomp 042dc5e4ea; recomp-ui c40e9d59d1
 - `mute.py`: <settings.toml>: set the game's volume to 0 in the player's settings file, so that a run on a real sound device stays silent.
 - `pad.py`: [minutes]: the game stays on and obeys work/cmd.txt, one line "<number> <step>,<step>,...", until "<number> quit" or <minutes> (20).
 - `player.sh`: <kit.zip> <new folder> <setup|gate|start|steps>: what a new player does with the kit, in a hidden window and silent (after Crash Bash's).
+- `route_far.py`: past the first save, where route_save.py ends: the things on the cafe's counter, the handgun in hand, the radio and the first creature, the radio ...
 - `route_load.py`: after route_save.py, a new start of the game: the main menu's "Continue" must bring the player back to the notepad. tools/run/run.sh build-release ...
 - `route_movie.py`: a new game with no press after the difficulty, to watch the opening scenes and movie run by themselves. tools/heavy_lock.sh silenthill-route-movie ...
 - `route_save.py`: one unbroken run from power-on to the first save: the foggy street, the alley, the cafe, the red notepad, the memory card. tools/run/run.sh ...
@@ -138,7 +139,7 @@ A line `{1: a, 2: b}[DISC]` gives the address in each edition of the table above
 - `tools/run/find_player.py`
   - 12: STATE = 0x800BC2AC # g_GameWork.gameState, see NOTES.md
 - `tools/run/hd_count.py`
-  - 57: return u32(0x800BC2AC) == 11
+  - 59: return u32(0x800BC2AC) == 11
 - `tools/run/hd_load.py`
   - 22: state = u32(0x800BC2AC)
 - `tools/run/measure.py`
@@ -159,7 +160,7 @@ A line `{1: a, 2: b}[DISC]` gives the address in each edition of the table above
   - 19: `VIN5` the other four); item texts at 0x800C8B68; options, save, credits and movie screens at 0x801E2600.
   - 28: - **Pads:** one player, no multitap. **Saves:** memory card. **Game state:** `g_GameWork` 0x800BBD18, state word
   - 29: 0x800BC2AC (7 main menu, 11 in game, 18 options; the function table is at 0x800A9358).
-  - 141: `tools/run/walk.py` reads the player's record (0x800B9614: x, height, z in 1/4096 m, then the angles; 4096 is a full turn, 0 looks
+  - 145: `tools/run/walk.py` reads the player's record (0x800B9614: x, height, z in 1/4096 m, then the angles; 4096 is a full turn, 0 looks
 - `tools/aot_profile.py`
   - 4: The load addresses are words of the start program itself (checked below): 0x80010000 the maps, 0x80010004 the engine,
   - 5: 0x80010008 the item texts; 0x80010874 builds the address of the screen programs. Sizes and places on the disc come from
