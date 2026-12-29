@@ -105,6 +105,9 @@ the cafe (the script had to try several ways to the notepad), then quit, start a
 - About 0.3 % of the instructions were interpreted: the code of a new place runs that way until the computer has compiled it.
 - The sound gaps at the start were looked at: the engine's known cause on macOS (a freshly compiled file checked when the game loads it)
   was not it. The engine was then moved to a10dd7b4.
+- The gap of a first start was not found again with the build of 0.2.0 (29 December 2026, Mac mini M4, real sound device at volume 0): 13
+  cold starts from power-on to the first street, no gap in any, whether the game compiled in the background as shipped (4), not at all (3)
+  or gently (6). Five more of the 18 planned starts did not start. Going into the cafe was not covered.
 
 ## The words on screen
 
