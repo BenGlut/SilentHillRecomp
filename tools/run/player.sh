@@ -3,6 +3,11 @@
 # Heavy: tools/heavy_lock.sh silenthill-kit-setup ... setup; tools/heavy_lock.sh silenthill-gate ... gate. The folder goes under work/.
 #  setup   unzip, open the program, click Generate & rebuild (SETUP_CLICK="x,y"; "none" = only a picture of the window), wait until the built
 #          game opens by itself. The disc is given on the command line: a script cannot drive the "Browse Disc" file window.
+#  update  the same on a folder that already holds an older built version: unzip over it, open the program, Generate & rebuild.
+#          There the text above the button is longer and the button sits higher: UPDATE_CLICK="x,y".
+#  keep    on an installed game: the route to the save at the cafe, then a save state in slot 1. kept: load that state, then "Continue".
+#  hd      turn "HD Textures (from your disc)" on in an installed game, press PLAY, wait while the launcher makes the pack, look at the street.
+#          HD_AI=<folder of Real-ESRGAN>: placed beforehand on a test machine, so that nothing is downloaded.
 #  gate    open the built program, press PLAY, walk from power-on to the save at the cafe and stay until 30 minutes are done at 4x
 #          (soak.py); quit; start again, press PLAY, "Continue" (route_load.py).
 #  start   <label>: PLAY, a new game for two minutes, the clock time of each sound gap (start.py)
@@ -43,26 +48,55 @@ calm() {
   while c=$(indexing); [ "$c" -ge 10 ] && [ $(( $(date +%s) - t )) -lt 180 ]; do sleep 5; done
   echo "indexing (mds, mdworker) at $c % of a core after $(( $(date +%s) - t )) s of waiting"
 }
+# <setup|update>: open the program at the folder's root, click Generate & rebuild, wait until the built game opens by itself. K is the folder.
+window_build() {
+  local n="$1" KP="$PATH" T; cd "$K" || exit 1; echo "VERSION $(cat VERSION)"; T=$(date +%s)
+  # SEED_CACHE=1: a test machine that cannot download (no certificates in its Python) gets the build's one download placed beforehand, from
+  # .cache/ of the project; the build checks its SHA-256 before use. A player's own setup downloads it.
+  [ "$SEED_CACHE" = 1 ] && { mkdir -p .cache && cp -R "$W/.cache/overlay-toolchain" .cache/ || exit 1; echo "overlay toolchain archive placed beforehand"; }
+  S="wait:120;shot:$L/${n}1.png"; [ "$SETUP_CLICK" != none ] && S="$S;click:$SETUP_CLICK;wait:600;shot:$L/${n}2.png;wait:54000" || S="$S;quit"
+  env -i KIT_PATH="$KP" PSX_VSYNC=0 SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy HOME="$HOME" USER="$USER" TERM=xterm TMPDIR="$TMPDIR" LNG_FORCE_USABLE_BOUNDS=1920x1080 LNG_TEST_HIDDEN=1 LNG_SCRIPT="$S" CUE="$CUE" \
+    zsh -lc 'export PATH="$KIT_PATH"; echo "python3: $(python3 --version)"; exec ./Silent_Hill --disc "$CUE"' > "$L/$n.log" 2>&1 & R=$!
+  [ "$SETUP_CLICK" = none ] && { wait $R; R=""; tail -3 "$L/$n.log" | cut -c1-200; exit 0; }
+  sleep 20; grep -q '\[dbg\] script' "$L/$n.log" || { echo "FAILED: the setup window took no script, nothing was clicked"; exit 1; }
+  for i in $(seq 300); do sleep 5; grep -q "game config .*build-release" "$L/$n.log" && break; kill -0 $R 2>/dev/null || break
+    [ "$i" = 36 ] && [ ! -d build-release ] && { echo "nothing is being built after 3 minutes: see ${n}2.png"; break; }; done; sleep 10
+  grep -q "game config .*build-release" "$L/$n.log" || { echo "FAILED: the game's window did not open"; tail -8 "$L/$n.log" | cut -c1-300; exit 1; }
+  echo "built, and the game's window opened by itself: $(( $(date +%s) - T )) s"; head -1 "$L/$n.log"
+  [ -d build-release/overlay_toolchain/python ] || { echo "FAILED: the built game has no overlay toolchain: overlays would run interpreted"; exit 1; }
+  grep "overlay toolchain" "$L/$n.log" | tail -1 | cut -c1-200; grep "codegen_setup:" "$L/$n.log" | head -2 | cut -c1-200; du -sh .
+  kill $R; wait $R 2>/dev/null; R=""; pkill -f "$K/build-release/Silent_Hill"; true
+}
 case "$3" in
 setup)
   [ -e "$K" ] && { echo "$K exists"; exit 2; }
   Z="$(cd "$(dirname "$Z")" && pwd)/$(basename "$Z")"; mkdir -p "$K" && unzip -q "$Z" -d "$K" || exit 1; K="$(cd "$K" && pwd)"
-  echo "zip $(shasum -a 256 "$Z" | cut -c1-16)"; KP="$PATH"; cd "$K" || exit 1; echo "VERSION $(cat VERSION)"; T=$(date +%s)
-  # SEED_CACHE=1: a test machine that cannot download (no certificates in its Python) gets the build's one download placed beforehand, from
-  # .cache/ of the project; the build checks its SHA-256 before use. A player's own setup downloads it.
-  [ "$SEED_CACHE" = 1 ] && { mkdir -p .cache && cp -R "$W/.cache/overlay-toolchain" .cache/ || exit 1; echo "overlay toolchain archive placed beforehand"; }
-  S="wait:120;shot:$L/setup1.png"; [ "$SETUP_CLICK" != none ] && S="$S;click:$SETUP_CLICK;wait:600;shot:$L/setup2.png;wait:54000" || S="$S;quit"
-  env -i KIT_PATH="$KP" PSX_VSYNC=0 SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy HOME="$HOME" USER="$USER" TERM=xterm TMPDIR="$TMPDIR" LNG_FORCE_USABLE_BOUNDS=1920x1080 LNG_TEST_HIDDEN=1 LNG_SCRIPT="$S" CUE="$CUE" \
-    zsh -lc 'export PATH="$KIT_PATH"; echo "python3: $(python3 --version)"; exec ./Silent_Hill --disc "$CUE"' > "$L/setup.log" 2>&1 & R=$!
-  [ "$SETUP_CLICK" = none ] && { wait $R; R=""; tail -3 "$L/setup.log" | cut -c1-200; exit 0; }
-  sleep 20; grep -q '\[dbg\] script' "$L/setup.log" || { echo "FAILED: the setup window took no script, nothing was clicked"; exit 1; }
-  for i in $(seq 300); do sleep 5; grep -q "game config .*build-release" "$L/setup.log" && break; kill -0 $R 2>/dev/null || break
-    [ "$i" = 36 ] && [ ! -d build-release ] && { echo "nothing is being built after 3 minutes: see setup2.png"; break; }; done; sleep 10
-  grep -q "game config .*build-release" "$L/setup.log" || { echo "FAILED: the game's window did not open"; tail -8 "$L/setup.log" | cut -c1-300; exit 1; }
-  echo "built, and the game's window opened by itself: $(( $(date +%s) - T )) s"; head -1 "$L/setup.log"
-  [ -d build-release/overlay_toolchain/python ] || { echo "FAILED: the built game has no overlay toolchain: overlays would run interpreted"; exit 1; }
-  grep "overlay toolchain" "$L/setup.log" | tail -1 | cut -c1-200; du -sh .
-  kill $R; wait $R 2>/dev/null; R=""; pkill -f "$K/build-release/Silent_Hill"; true ;;
+  echo "zip $(shasum -a 256 "$Z" | cut -c1-16)"; window_build setup ;;
+update)
+  [ -d "$K/build-release" ] || { echo "$K holds no built game"; exit 2; }
+  Z="$(cd "$(dirname "$Z")" && pwd)/$(basename "$Z")"; K="$(cd "$K" && pwd)"; unzip -qo "$Z" -d "$K" || exit 1
+  echo "zip $(shasum -a 256 "$Z" | cut -c1-16), over the built game"; SETUP_CLICK="${UPDATE_CLICK:-374,764}"; window_build update ;;
+keep)
+  K="$(cd "$K" && pwd)"; cd "$W" || exit 1; rm -rf "$SHOTS"; mkdir -p "$SHOTS"
+  BAD=0; game keep tools/run/keep.py; rm -rf "$L/shots-keep"; mv "$SHOTS" "$L/shots-keep"; mkdir -p "$SHOTS"; exit $BAD ;;
+kept)
+  K="$(cd "$K" && pwd)"; cd "$W" || exit 1; rm -rf "$SHOTS"; mkdir -p "$SHOTS"; BAD=0
+  game state tools/run/kept.py; game continue tools/run/route_load.py
+  rm -rf "$L/shots-kept"; mv "$SHOTS" "$L/shots-kept"; mkdir -p "$SHOTS"; exit $BAD ;;
+hd)
+  K="$(cd "$K" && pwd)"; cd "$W" || exit 1; rm -rf "$SHOTS"; mkdir -p "$SHOTS"; port && { echo "port $GAME_PORT is in use"; exit 1; }
+  MODS="$K/build-release/mods"; PACK="$MODS/texture-packs/SLES-01514-dualpass"
+  [ -f "$PACK/status.txt" ] && { echo "a pack is there already"; exit 2; }
+  if [ -n "$HD_AI" ]; then mkdir -p "$PACK/tools" && cp -R "$HD_AI" "$PACK/tools/realesrgan-ncnn-vulkan-20220424" || exit 1; echo "Real-ESRGAN placed beforehand"; fi
+  # What the switch in the launcher writes.
+  mkdir -p "$MODS"; [ -f "$MODS/state.toml" ] || echo 'format_version = 2' > "$MODS/state.toml"
+  grep -q 'silent-hill.hd-textures' "$MODS/state.toml" || printf '\n[[package]]\nid = "silent-hill.hd-textures"\n\n[[feature]]\npackage_id = "silent-hill.hd-textures"\nid = "hd-textures"\nenabled = true\n' >> "$MODS/state.toml"
+  T=$(date +%s); launch "wait:60;shot:$L/hd-launcher.png;play;wait:1200;shot:$L/hd-preparing.png" "$L/hd-game.log"
+  for _ in $(seq 300); do port && break; kill -0 $R 2>/dev/null || break; sleep 8; done
+  port || { echo "FAILED: the game did not open after $(( $(date +%s) - T )) s"; cat "$PACK/status.txt" 2>/dev/null; tail -8 "$L/hd-game.log" | cut -c1-300; exit 1; }
+  echo "PLAY with the switch on: the pack made and the game open after $(( $(date +%s) - T )) s"; cat "$PACK/status.txt"; du -sh "$PACK"
+  CARD_ROOT="$K" "$PY" tools/run/hd_street.py; c=$?; kill $R 2>/dev/null; wait $R 2>/dev/null; R=""
+  rm -rf "$L/shots-hd"; mv "$SHOTS" "$L/shots-hd"; mkdir -p "$SHOTS"; exit $c ;;
 gate)
   K="$(cd "$K" && pwd)"; cd "$W" || exit 1; rm -rf "$SHOTS"; mkdir -p "$SHOTS"
   ls "$K"/saves/*.mcd "$K"/build-release/saves/*.mcd 2>/dev/null && { echo "the kit folder already has memory cards: unzip a new one"; exit 1; }
