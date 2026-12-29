@@ -18,10 +18,13 @@ Nothing beyond the cafe was looked at."""
 import fnmatch, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sh_files as sh, sh_models, shrink, dualpass as d
-VERSION = 2      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 3      # raise it when the pictures change: the launcher then makes the pack again
 HALF = 'BG/*',           # walls and decor: both passes, saved at twice the game's size instead of four times (docs/hd-places.md)
 PASS1 = 'TIM/MP_*', 'TIM/MR_*', 'TIM/TIPS_*'   # town and building maps, loading tips: pass 2 breaks their small figures (docs/hd-places.md)
 PIECE = 256      # the width of the console's texture page: a picture too large for an AI page is cut there, where no face of the game crosses
+# rows of a picture that the game takes as palettes, beside those of its table: the snow and the other flakes are drawn with 16 colours kept in
+# the picture itself, two palettes a row (words 0 to 31)
+INSIDE = {'TIM/BG_ETC.TIM': range(96, 112)}
 MARGIN = 4       # dots made around the faces' places, for a graphics card that reads beside them
 any_of = lambda name, patterns: any(fnmatch.fnmatchcase(name, p) for p in patterns)
 
@@ -151,6 +154,8 @@ def read(source, only, say):
                 sheet['put'][2, None] = d.direct(width, h, dots, arts)
             continue
         level = entry[1].startswith('BG/')
+        if mode == 0 and entry[1] in INSIDE:
+            palettes = list(palettes) + [struct.unpack_from('<16H', image, row * w * 2 + at) for row in INSIDE[entry[1]] for at in (0, 32)]
         for palette, cells in drawn(data, mode, palettes, used.get(entry[1][3:-4]) if level else None):
             if not any(palette[i] for i in set(dots)):
                 continue
