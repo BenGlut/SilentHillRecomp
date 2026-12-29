@@ -1,4 +1,4 @@
-New: HD textures, made on your computer from your own disc. The game is still built from your own disc image (Europe (PAL), SLES-01514).
+New in 0.2.0: HD textures, made on your computer from your own disc. The game is still built from your own disc image (Europe (PAL), SLES-01514).
 No game data is included.
 
 **A horror game for adults.**
@@ -9,8 +9,9 @@ No game data is included.
   of memory. Without HD: at most 250 MB (measured over 30 minutes with 0.1.0).
 - Another pressing of the European disc is accepted when its game program is the same.
 - Updating from 0.1.0: unzip over your folder, open Silent_Hill and click "Generate & rebuild".
-- Sound: short gaps can happen while a place is loading, as in 0.1.0 (2 in 30 minutes there). Not measured again over 30 minutes.
+- Tested on a Mac mini M4 as an update of 0.1.0: the memory card, an old save state and the settings are kept. With HD on, a script played 11 minutes to
+  the first save at normal speed with no gap in the sound. Short gaps can still happen while a place is loading (2 in 30 minutes with 0.1.0).
 - No person has played it yet. Windows and Linux are built and checked automatically, not played. HD textures were run on macOS only.
 - Past the cafe nothing is tested.
 
-Unzip into a new folder, open Silent_Hill and follow the setup window. Details: README.md.
+New here? Unzip into a new folder, open Silent_Hill and follow the setup window. Details: README.md.
