@@ -97,6 +97,19 @@ hd)
   echo "PLAY with the switch on: the pack made and the game open after $(( $(date +%s) - T )) s"; cat "$PACK/status.txt"; du -sh "$PACK"
   CARD_ROOT="$K" "$PY" tools/run/hd_street.py; c=$?; kill $R 2>/dev/null; wait $R 2>/dev/null; R=""
   rm -rf "$L/shots-hd"; mv "$SHOTS" "$L/shots-hd"; mkdir -p "$SHOTS"; exit $c ;;
+hd-again)                                   # after an update whose pack version went up: made again by the first PLAY, not by the next
+  K="$(cd "$K" && pwd)"; cd "$W" || exit 1; PACK="$K/build-release/mods/texture-packs/SLES-01514-dualpass"
+  port && { echo "port $GAME_PORT is in use"; exit 1; }
+  [ -f "$PACK/status.txt" ] || { echo "no pack before the update"; exit 2; }
+  grep -o 'version=[0-9]*' "$PACK/Hashes.ini" | sed 's/^/before: /'
+  for turn in 1 2; do
+    T=$(date +%s); launch "wait:20;play;wait:1500" "$L/hd-again-$turn.log"
+    for _ in $(seq 300); do port && break; kill -0 $R 2>/dev/null || break; sleep 5; done
+    port || { echo "FAILED: the game did not open after $(( $(date +%s) - T )) s"; tail -8 "$L/hd-again-$turn.log" | cut -c1-300; exit 1; }
+    echo "PLAY no. $turn: the game open after $(( $(date +%s) - T )) s, pack $(grep -o 'version=[0-9]* passes=[0-9]*' "$PACK/Hashes.ini")"
+    kill $R 2>/dev/null; wait $R 2>/dev/null; R=""; pkill -f "$K/build-release/Silent_Hill"; sleep 5
+  done
+  cat "$PACK/status.txt" ;;
 gate)
   K="$(cd "$K" && pwd)"; cd "$W" || exit 1; rm -rf "$SHOTS"; mkdir -p "$SHOTS"
   ls "$K"/saves/*.mcd "$K"/build-release/saves/*.mcd 2>/dev/null && { echo "the kit folder already has memory cards: unzip a new one"; exit 1; }

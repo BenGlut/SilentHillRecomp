@@ -114,8 +114,14 @@ for n, point in enumerate(((2.4, 270.8), (1.7, 269.5), (1.6, 269.0), (1.6, 270.0
     lean(point, 3072)
     if n and press_here(2):
         break
-for _ in range(6):                                     # the lines about the radio
-    press('CROSS', after=120)
+    frames(300)                                        # the scene loads first: it may show nothing for a while
+    if n and (not playing() or place()[0] > 1.9):      # it has taken Harry from the door
+        break
+for _ in range(8):                                     # the lines about the radio
+    press('CROSS', after=150)
+reach('ingame-after-radio', playing, keys='CROSS', limit=60)
+if place()[0] < 1.9:
+    fail('the radio scene did not come')
 state_line('radio-scene')
 for n in range(45):                                    # aim at the nearest one and fire
     put(1, 'R2')
