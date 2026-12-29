@@ -40,11 +40,15 @@ place, native resolution; neither was compared with a real console):
 | ![the street with the grain](docs/pictures/fog-opengl.png) | ![the street with bands of colour](docs/pictures/fog-software.png) |
 
 - The console's graphics chip adds a small 4x4 pattern to shaded polygons before it cuts their colours to 15 bits, when the game asks for it.
-- The OpenGL renderer does the same (`[video] dithering`, on by default).
+- The OpenGL renderer does the same (`[video] dithering`; the engine's default is `on`).
 - The software renderer does not (`psxrecomp/runtime/src/gpu_sw_renderer.c`, "no dithering here"), so the road shows bands of colour.
   This is the framework's behaviour, not this game's.
 
-An HD picture or an option is compared with the OpenGL one: the grain and the fog must stay.
+**This game sets `[video] dithering = "off"` since 0.3.0.** At four times the console's resolution the pattern, still drawn on the
+320-wide grid, covers the whole picture in 4x4 blocks and hides the fog and the HD textures. The same 100 pictures of the foggy street
+were made with `on`, `fine` and `off` (Mac mini M4, 4x, HD textures on): `fine` leaves a fine grain and faint steps in the dark fog,
+`off` (true colour) shows the most detail and no bands; the snow and the HD draw count are the same in the three. A player who wants the
+console's look picks Display > Dithering in the game's menu.
 
 ## Build mode: no diagnostic recorders in the player's program
 

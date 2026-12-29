@@ -63,6 +63,10 @@ area = "HD textures"
 state = "Seen by a script from power-on to the first save: 92 in 100 textured draws in HD, at normal speed and with no gap in the sound (11 minutes), 1.2 GB of memory at most in play (Mac mini M4)"
 
 [[status]]
+area = "Fog and colours"
+state = "From 0.3.0 the console's dithering is off by default, so the fog is not covered in squares at a higher resolution; Display > Dithering turns it back on. Compared on the foggy street at 4x (Mac mini M4)"
+
+[[status]]
 area = "Memory card"
 state = "Saved at the cafe, quit, started again, loaded with \"Continue\""
 

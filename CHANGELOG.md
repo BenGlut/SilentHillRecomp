@@ -2,6 +2,11 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
+## 0.3.0 - not released
+
+- The fog is no longer covered in small squares at a higher resolution: the console's dithering is off by default. Display > Dithering in
+  the game's menu brings it back.
+
 ## 0.2.0 (2026-12-29)
 
 - New switch in the launcher, "HD Textures (from your disc)", off by default: the textures are made on your computer from your own disc,

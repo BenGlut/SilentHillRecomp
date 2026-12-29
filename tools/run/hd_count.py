@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""hd_count.py: the HD draw counter and the memory, place by place: route_save.py (main menu, streets, alley, cafe, save), inventory and map;
-with the argument "options", the options screen.
+"""hd_count.py: the HD draw counter and the memory, place by place: route_save.py (main menu, streets, alley, cafe, save), then out of the
+card's screen to a free spot of the cafe: the inventory, and the map button (at this point Harry has no map: a line of text); with the argument "options", the options screen.
   GAME_HD=work/hd/full tools/run/run.sh build-release tools/run/hd_count.py [options]          (start with no memory card)
 Writes logs/hd-count.json (hd-count-options.json): for each place [draws made in HD, draws asked about] (docs/hd-coverage.json wants these) and the most memory the game
 held. Without GAME_HD the counts are 0: run it that way for the memory without the pack. HD_SHOTS / HD_PLACES work as in any route."""
@@ -11,7 +11,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import steps  # noqa: E402
-from steps import W, call, frames, press, say  # noqa: E402
+from steps import W, call, frames, press, reach, say, u32  # noqa: E402
 
 scenes, last, memory = {}, [0, 0], [0]
 game = subprocess.check_output(['lsof', '-nP', '-tiTCP:%s' % os.environ.get('GAME_PORT', '4383'), '-sTCP:LISTEN'], text=True).split()[0]
@@ -38,6 +38,8 @@ def shot(name):
 steps.shot = shot                                      # before walk.py and route_save.py take their own name of it
 from walk import menu  # noqa: E402
 
+say(f"dithering mode {call('dithering').get('mode')} (0 off, 1 on, 2 fine)")
+
 if sys.argv[1:] == ['options']:                        # a run of its own: the way back to "Start" is not needed
     menu()
     frames(200)
@@ -49,10 +51,16 @@ if sys.argv[1:] == ['options']:                        # a run of its own: the w
     shot('options-end')
 else:
     import route_save  # noqa: E402,F401
+    from walk import goto  # noqa: E402
 
-    press('SELECT', after=200)
-    shot('inventory')
-    press('SELECT', after=200)
-    press('TRIANGLE', after=200)
-    shot('map')
+    def in_play():
+        return u32(0x800BC2AC) == 11
+
+    reach('ingame', in_play, keys='TRIANGLE CIRCLE', limit=60)          # out of the card's screen
+    goto(3.0, 266.6, budget=900, near=0.6)
+    for name, key in (('inventory', 'SELECT'), ('no-map', 'TRIANGLE')):
+        press(key, after=250)
+        shot(name)
+        reach(f'ingame-after-{name}', in_play, keys=f'{key} CIRCLE TRIANGLE', limit=60)
+        frames(100)
 print('HD COUNT:', json.dumps({'scenes': scenes, 'memory_mb': memory[0]}))
