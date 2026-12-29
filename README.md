@@ -50,7 +50,8 @@
 | **Languages** | The disc has English, French, German, Spanish and Italian. Only English was run |
 | **BIOS** | None to find: the free OpenBIOS is built in |
 
-This is an **early version**. A script played it on macOS (Apple Silicon); no person has played it yet, a real controller
+This is an **early version**. A script played it on macOS (Apple Silicon), and the first steps in the foggy street on a Windows 11 PC
+(Core i5-6500, Intel HD Graphics 530; speed and sound were not measured there); no person has played it yet, a real controller
 is not tested, and the music's level was not compared with a console. [NOTES.md](NOTES.md) says what was measured. On Linux: installed from the kit
 on a fresh Ubuntu 24.04 (x86-64) with the packages below; the game starts. Speed, sound and a graphics card were not tested there. Tell us how far you get:
 [open an issue](https://github.com/BenGlut/SilentHillRecomp/issues) with your system and the place in the game.
@@ -63,7 +64,7 @@ on a fresh Ubuntu 24.04 (x86-64) with the packages below; the game starts. Speed
 |:---:|:---:|:---:|
 | Apple Silicon (M1 or newer) | Windows 10 / 11, 64-bit | x64 |
 | `…-macos-arm64.zip` | `…-windows-x64.zip` | `…-linux-x64.zip` |
-| **Played by a script** | Built and checked automatically, not yet played | Starts on Ubuntu 24.04, not yet played |
+| **Played by a script** | Built from the kit on a Windows 11 PC; the first steps in the street played | Starts on Ubuntu 24.04, not yet played |
 
 All three are on the **[latest release page](https://github.com/BenGlut/SilentHillRecomp/releases/latest)**. Unzip yours into a
 new folder of its own.
