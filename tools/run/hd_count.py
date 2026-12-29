@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """hd_count.py: the HD draw counter and the memory, place by place: route_save.py (main menu, streets, alley, cafe, save), then out of the
-card's screen to a free spot of the cafe: the inventory, and the map button (at this point Harry has no map: a line of text); with the argument "options", the options screen.
+card's screen to a free spot of the cafe: the inventory, and the map button (at this point Harry has no map: a line of text); then the pause (a picture, not counted); with the argument "options", the options screen.
   GAME_HD=work/hd/full tools/run/run.sh build-release tools/run/hd_count.py [options]          (start with no memory card)
 Writes logs/hd-count.json (hd-count-options.json): for each place [draws made in HD, draws asked about] (docs/hd-coverage.json wants these) and the most memory the game
 held. Without GAME_HD the counts are 0: run it that way for the memory without the pack. HD_SHOTS / HD_PLACES work as in any route."""
@@ -63,4 +63,13 @@ else:
         shot(name)
         reach(f'ingame-after-{name}', in_play, keys=f'{key} CIRCLE TRIANGLE', limit=60)
         frames(100)
+    from walk import place                             # the pause, with the dithering setting of this run: RIGHT must not turn
+    press('START', after=100)
+    before = place()[2]
+    taken('pause')
+    press('RIGHT', hold=40, after=20)
+    held = place()[2]
+    press('START', after=100)
+    press('RIGHT', hold=40, after=20)
+    say(f'pause: facing {before}, {held} after RIGHT in the pause, {place()[2]} after RIGHT out of it')
 print('HD COUNT:', json.dumps({'scenes': scenes, 'memory_mb': memory[0]}))
