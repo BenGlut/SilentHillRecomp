@@ -28,7 +28,7 @@ using namespace PSXRecompV4;
 namespace {
 
 constexpr const char* kTool = "silenthill_hdpack.py";
-constexpr int kToolVersion = 2; /* VERSION in silenthill_hdpack.py */
+constexpr int kToolVersion = 3; /* VERSION in silenthill_hdpack.py: not equal, and the pack is made again at every start */
 
 struct Pack {
     bool present = false, ours = false, ai_failed = false;

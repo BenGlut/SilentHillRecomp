@@ -18,7 +18,7 @@ Nothing beyond the cafe was looked at."""
 import fnmatch, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sh_files as sh, sh_models, shrink, dualpass as d
-VERSION = 3      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 3      # raise it, and kToolVersion in mods/plugins, when the pictures change: the launcher then makes the pack again
 HALF = 'BG/*',           # walls and decor: both passes, saved at twice the game's size instead of four times (docs/hd-places.md)
 PASS1 = 'TIM/MP_*', 'TIM/MR_*', 'TIM/TIPS_*'   # town and building maps, loading tips: pass 2 breaks their small figures (docs/hd-places.md)
 PIECE = 256      # the width of the console's texture page: a picture too large for an AI page is cut there, where no face of the game crosses
