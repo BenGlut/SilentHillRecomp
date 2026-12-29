@@ -60,7 +60,7 @@ state = "Played by a script on macOS (Apple Silicon)"
 
 [[status]]
 area = "HD textures"
-state = "Seen by a script from power-on to the first save: 92 in 100 textured draws in HD, 1.2 GB of memory at most in play (Mac mini M4)"
+state = "Seen by a script from power-on to the first save: 92 in 100 textured draws in HD, at normal speed and with no gap in the sound (11 minutes), 1.2 GB of memory at most in play (Mac mini M4)"
 
 [[status]]
 area = "Memory card"
