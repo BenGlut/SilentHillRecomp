@@ -148,7 +148,7 @@ with open(f'{OUT}/inputs.txt', 'w') as f:
 miss = call('dispatch_stats').get('miss_total')
 open(f'{OUT}/take.txt', 'w').write(f'''Silent Hill (Europe), build of this project on macOS with the engine's recorders: the foggy street
 pictures: frames/f0000.png to f{total - 1:04d}.png, {total}, one a field (50 a second); the game itself draws a new one every second field
-internal resolution {os.environ.get('IR', 'native')}
+internal resolution {os.environ.get('IR', 'native')}, dithering {('off', 'on', 'fine')[call('dithering')['mode']]}
 HD textures: {'on, ' + str(drawn[0]) + ' of ' + str(drawn[1]) + ' textured draws' if drawn[0] else 'off (the original textures)'}
 sound: sound.wav, 44100 Hz stereo, {b - a} samples, the same inputs played again from the same save state
 how it was played: by a script, not a person
