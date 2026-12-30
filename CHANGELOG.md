@@ -2,12 +2,14 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
-## 0.3.0 (2026-12-29)
+## 0.3.0 (2026-12-30)
 
 - The fog is no longer covered in small squares at a higher resolution: the console's dithering is off by default. Display > Dithering in
   the game's menu brings it back.
 - HD textures: the falling snow is in HD too; the game takes its palettes from inside the picture, and they were not read before. The HD
   textures are made again once after the update.
+- Updating from 0.2.0 keeps the memory card, the save states and the settings.
+- Known, as before: a short gap in the sound can happen while a place loads. None in 20 minutes of a script's run with HD textures on.
 
 ## 0.2.0 (2026-12-29)
 

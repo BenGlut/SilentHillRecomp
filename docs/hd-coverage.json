@@ -1,59 +1,87 @@
 {
- "version": "0.2.0",
- "where": "macOS (Apple Silicon, Mac mini M4), OpenGL 4x, engine psxrecomp 042dc5e4, pack made there from the disc with both passes; a script from power-on to the first save (tools/run/hd_count.py). English only: the other languages of the disc were not run",
+ "version": "0.3.0",
+ "where": "macOS (Apple Silicon, Mac mini M4), OpenGL 4x, engine psxrecomp 042dc5e4, pack made there from the disc with both passes; a script from power-on past the first save to the first creature in the cafe (tools/run/hd_count.py). English only: the other languages of the disc were not run",
  "counter": "applied_draws",
  "scenes": {
   "menu": [
-   3260,
-   4308
+   3192,
+   4240
   ],
   "ingame": [
-   119561,
-   121166
+   151510,
+   153274
   ],
   "street": [
-   535989,
-   607599
+   674925,
+   674953
   ],
   "after-the-chase": [
-   774398,
-   835285
+   833824,
+   834070
   ],
   "way": [
-   9255524,
-   10047415
+   11899697,
+   11924608
   ],
   "alley": [
-   1029389,
-   1144036
+   1151302,
+   1151764
   ],
   "dark-alley": [
-   1238300,
-   1403329
+   1407237,
+   1408337
   ],
   "end-of-the-alley": [
-   21818,
-   26918
+   134067,
+   134855
   ],
   "cafe": [
-   76802,
-   94055
+   89963,
+   92037
   ],
   "notepad": [
-   698824,
-   723997
+   298860,
+   298860
   ],
   "saved": [
-   228096,
-   229790
+   226637,
+   228327
   ],
   "inventory": [
-   27560,
-   27984
+   61826,
+   62144
   ],
-  "map": [
-   69853,
-   70309
+  "ingame-after-inventory": [
+   32025,
+   32025
+  ],
+  "no-map": [
+   125938,
+   125938
+  ],
+  "ingame-after-no-map": [
+   1434,
+   1434
+  ],
+  "counter": [
+   988574,
+   988588
+  ],
+  "held": [
+   331713,
+   331901
+  ],
+  "ingame-after-equip": [
+   97096,
+   97096
+  ],
+  "ingame-after-radio": [
+   2599748,
+   2599911
+  ],
+  "creature-in-the-cafe": [
+   6263695,
+   6267625
   ]
  },
  "files": {
@@ -62,14 +90,13 @@
   "read_by_the_tool": 1027
  },
  "left_out": [
-  "most of the 8 in 100 draws without HD: walls and floors that the game loads again as one block of video memory 160x240 words large. Their dots are in BG/*.TIM, which the pack holds, but the engine cannot tell which pictures a block of that size holds",
-  "pictures drawn with a palette that the game changes itself (TIM/TITLE_E, small pieces of TIM/BG_ETC): the pack cannot hold a palette that is not on the disc",
+  "about 14 in 10000 draws without HD on this route, not identified one by one; among them, in the main menu, pictures drawn with a palette that the game changes itself (TIM/TITLE_E): the pack cannot hold a palette that is not on the disc",
   "1ST/BODYPROG.BIN: one 16x16 picture inside the program is not read",
   "TEST/: 16 pictures and 5 compressed files that the game does not use",
   "films (30 XA files of the file table): video, not textures"
  ],
  "passes": {
-  "both": 5737,
+  "both": 5769,
   "first_only": 94,
   "original": 0,
   "why": "town and building maps and loading tips (TIM/MP_*, MR_*, TIPS_*): the second pass breaks their small figures, seen on a sheet (docs/hd-places.md)"

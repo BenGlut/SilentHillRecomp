@@ -119,6 +119,18 @@ the cafe (the script had to try several ways to the notepad), then quit, start a
   cold starts from power-on to the first street, no gap in any, whether the game compiled in the background as shipped (4), not at all (3)
   or gently (6). Five more of the 18 planned starts did not start. Going into the cafe was not covered.
 
+0.3.0, measured on a Mac mini M4 (29 and 30 December 2026):
+
+- Update of a 0.2.0 folder: the 7 files of the player (memory card, save state, settings) identical; the old save state loads and "Continue"
+  works. With HD on, the first PLAY made the pack again and opened the game after 1203 s; the second opened after 5 s.
+- 20 minutes by `tools/run/soak.py` from a new game, HD on, dithering off, real sound device at volume 0: 49.76 fields a second (slowest
+  minute 49.76), no sound gap, no unknown code, 1186 MB at most. Harry walked or turned in 9.7 of the 20 minutes.
+- HD count from power-on to the first creature in the cafe (`docs/hd-coverage.json`): 27373263 of 27411987 textured draws, 1303 MB at most.
+- Past the first save, on an earlier build with dithering on: items taken, the first creature shot dead with 15 rounds, out of the
+  cafe, 35 m west until the street is blocked; no sound gap. With dithering off the script reached the creature but fired from the door
+  and did not kill it: `tools/run/route_far.py` needs a firing place.
+- The door of the cafe keeps Harry in ("Maybe I should check for something useful before leaving") until the things on the counter are taken.
+
 ## The words on screen
 
 Main menu, options, pause, inventory, the message about the missing map, the save screens and the subtitles were seen in the running

@@ -160,7 +160,7 @@ A line `{1: a, 2: b}[DISC]` gives the address in each edition of the table above
   - 19: `VIN5` the other four); item texts at 0x800C8B68; options, save, credits and movie screens at 0x801E2600.
   - 28: - **Pads:** one player, no multitap. **Saves:** memory card. **Game state:** `g_GameWork` 0x800BBD18, state word
   - 29: 0x800BC2AC (7 main menu, 11 in game, 18 options; the function table is at 0x800A9358).
-  - 145: `tools/run/walk.py` reads the player's record (0x800B9614: x, height, z in 1/4096 m, then the angles; 4096 is a full turn, 0 looks
+  - 157: `tools/run/walk.py` reads the player's record (0x800B9614: x, height, z in 1/4096 m, then the angles; 4096 is a full turn, 0 looks
 - `tools/aot_profile.py`
   - 4: The load addresses are words of the start program itself (checked below): 0x80010000 the maps, 0x80010004 the engine,
   - 5: 0x80010008 the item texts; 0x80010874 builds the address of the screen programs. Sizes and places on the disc come from

@@ -41,11 +41,12 @@
 
 | | |
 |---|---|
-| **How far** | From power-on to the first save: the foggy street, the alley and the cafe. The rest of the game is not tested yet |
-| **Speed** | The original speed of the European disc in every one of 30 minutes (49.74 to 49.76 fields a second of 49.75 after the route, Mac mini M4). The game itself draws 25 new pictures a second in the street |
-| **Sound** | 2 short gaps in 30 minutes from a fresh install (0.1.0), each while a place was loading. None in the 11 minutes to the first save with HD textures on (0.2.0) |
-| **Memory** | 250 MB at most without HD textures; 1.2 GB with them, on the route to the first save |
-| **HD textures** | A switch in the launcher, off by default, that makes them from your own disc: about 19 minutes on a Mac mini M4, 0.45 GB of disk when done, and up to 4 GB of disk and 8 GB of memory while it is made. On the way from power-on to the first save, 92 in 100 textured draws are in HD, at the normal speed (49.75 fields a second). The fog and the grain stay as they are |
+| **How far** | From power-on to the first save: the foggy street, the alley and the cafe. Past it, a script has shot the first creature, left the cafe and walked a short stretch of street (on an earlier build, before the fog change). The rest of the game is not tested yet |
+| **Speed** | The original speed of the European disc in every one of 30 minutes (49.74 to 49.76 fields a second of 49.75 after the route, 0.1.0) and over 20 minutes with HD textures on (49.76, 0.3.0), on a Mac mini M4. The game itself draws 25 new pictures a second in the street |
+| **Sound** | 2 short gaps in 30 minutes from a fresh install (0.1.0), each while a place was loading. None in 20 minutes with HD textures on (0.3.0) |
+| **Memory** | 250 MB at most without HD textures (0.1.0); 1.3 GB with them, from power-on to the first creature (0.3.0) |
+| **HD textures** | A switch in the launcher, off by default, that makes them from your own disc: about 20 minutes on a Mac mini M4, 0.45 GB of disk when done, and up to 4 GB of disk and 8 GB of memory while it is made. From power-on to the first creature, 99.9 in 100 textured draws are in HD, at the normal speed. The fog and the grain stay as they are |
+| **Fog** | The console's dithering, which shows as small squares at a higher resolution, is off by default. Display > Dithering turns it back on |
 | **Memory card** | Saved at the cafe, quit, started again, loaded with "Continue" |
 | **Languages** | The disc has English, French, German, Spanish and Italian. Only English was run |
 | **BIOS** | None to find: the free OpenBIOS is built in |
