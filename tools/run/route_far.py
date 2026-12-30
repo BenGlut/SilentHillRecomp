@@ -56,6 +56,29 @@ def playing():
     return u32(STATE) == INGAME
 
 
+def free():
+    """The player has Harry: he turns when asked. A scene runs in play too, and then he does not."""
+    if not playing():
+        return False
+    before = place()[2]
+    put(1, 'RIGHT')
+    frames(20)
+    put(1)
+    frames(5)
+    return playing() and abs((place()[2] - before + 2048) % 4096 - 2048) > 100
+
+
+def wait_free(what):
+    """Press CROSS through the lines of a scene until Harry turns when asked, twice, four seconds apart."""
+    for _ in range(80):
+        if free():
+            frames(200)
+            if free():
+                return
+        press('CROSS', after=100)
+    fail(f'{what} never gave Harry back')
+
+
 def press_here(times):
     """Press CROSS as Harry stands; while a text or a question shows, press again. True when something answered."""
     frames(20)
@@ -93,16 +116,13 @@ def state_line(label):
 
 
 frames(300)
-for z in (267.5, 274.4):                               # the two places of the counter that give something
-    if z > 270:                                        # along the counter: straight there, Harry stops short
-        for step in (268.5, 270.5, 272.2, 273.7):
-            lean((4.2, step), 1024)
+for z in (267.5, 268.5, 270.5, 272.2, 272.8, 273.4, 274.0, 274.4):   # all along the counter: the door keeps Harry until he has its things
     lean((4.2, z), 1024)
-    if abs(place()[1] - z) > 1.5:
-        fail('Harry did not get along the counter')
     for _ in range(4):
         if not press_here(8):
             break
+if abs(place()[1] - 274.4) > 1.5:
+    fail('Harry did not get along the counter')
 state_line('counter')
 press('SELECT', after=250)                             # the handgun is the second thing: take it in hand
 press('RIGHT', after=150)
@@ -112,16 +132,14 @@ shot('held')
 close('equip')
 for n, point in enumerate(((2.4, 270.8), (1.7, 269.5), (1.6, 269.0), (1.6, 270.0))):
     lean(point, 3072)
-    if n and press_here(2):
-        break
-    frames(300)                                        # the scene loads first: it may show nothing for a while
-    if n and (not playing() or place()[0] > 1.9):      # it has taken Harry from the door
-        break
-for _ in range(8):                                     # the lines about the radio
-    press('CROSS', after=150)
-reach('ingame-after-radio', playing, keys='CROSS', limit=60)
-if place()[0] < 1.9:
+    if n:
+        press_here(2)
+        frames(300)                                    # the scene loads first: it may show nothing for a while
+        if not free():
+            break
+else:
     fail('the radio scene did not come')
+wait_free('the radio scene')                           # the radio, then the creature: the scene runs while the game says "in play"
 state_line('radio-scene')
 for n in range(45):                                    # aim at the nearest one and fire
     put(1, 'R2')
